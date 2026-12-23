@@ -1,6 +1,6 @@
 # Managed Rust self-update
 
-This document covers the installer-managed branch of `pi-port update --self`.
+This document covers the installer-managed branch of `typo update --self`.
 It is separate from the Cargo self-update path and from the upstream
 JavaScript/npm managed installer.
 
@@ -47,14 +47,14 @@ fall back to Cargo after a managed root has been positively identified.
    `https://api.github.com/repos/TheFreeIntelligenceCompany/typo/releases/latest`), retrying up to three times. The JSON
    response accepts a GitHub release `tag_name` of `v<semver>` or a custom installer’s `version` field.
 3. If the latest version is not newer, print
-   `pi-port is already up to date (v<current>)` and stop.
+   `typo is already up to date (v<current>)` and stop.
 4. Acquire `<root>/update.lock` as a directory. A fresh lock fails with
    `Another managed Pi update is already running.` A lock older than 10
    seconds is stale and is removed. The owner refreshes the lock every 5
    seconds, and removes its own lock on drop.
 5. Remove only abandoned `staging/update-*` entries.
 6. If `<root>/releases/<latest>` already exists, reuse it only when it is a
-   real directory and its `bin/pi-port` (or `bin/pi-port.exe`) is a real file.
+   real directory and its `bin/typo` (or `bin/typo.exe`) is a real file.
    A symlinked release directory or a symlinked executable fails closed with
    `Refusing to reuse managed release <version>: <path> is a symlink`; the
    updater never adopts a payload it did not download and verify in this run.
@@ -63,18 +63,18 @@ fall back to Cargo after a managed root has been positively identified.
 7. Otherwise create a private `staging/update-*` directory, then fetch a
    release manifest from the first available URL:
    - `<api-base>/<version>/manifest.json` (aggregate)
-   - `<api-base>/<version>/pi-port-<version>-<target>.manifest.json`
+   - `<api-base>/<version>/typo-<version>-<target>.manifest.json`
 8. Download the archive to the fixed staging name `staging/update-*/archive`.
    The archive URL, its redirects, and its query string never choose the local
    filename; the extraction format comes from the manifest `archive` name.
    Check the declared SHA-256 and optional size, extract the archive into the
-   staging payload, reject symlinks, verify the binary at `bin/pi-port` (or
-   `bin/pi-port.exe`), and run it with `--version` before activation.
+   staging payload, reject symlinks, verify the binary at `bin/typo` (or
+   `bin/typo.exe`), and run it with `--version` before activation.
 9. Rename the staged payload to `<root>/releases/<latest>`, then replace
    `<root>/current-version` through a temporary file and rename. If replacing the pointer fails, the previous pointer stays in place. If activation
    fails, remove the newly installed release and leave the previous release
    active.
-10. Print `Updated pi-port from <current> to <latest>`.
+10. Print `Updated typo from <current> to <latest>`.
 
 By default the updater looks for release assets at `https://github.com/TheFreeIntelligenceCompany/typo/releases/download/v<version>/` (populated automatically by `.github/workflows/distribution.yml` and installed by `install.sh` / `install.ps1`). A self-hosted `PI_INSTALLER_API_BASE` uses the existing `<api-base>/<version>/` layout.
 `PI_LATEST_VERSION_URL` is the corresponding override for the latest-version
@@ -86,20 +86,20 @@ Per-target manifests emitted by `scripts/package_distribution.py` are accepted
 directly. A practical server layout is:
 
 ```text
-<api-base>/<version>/pi-port-<version>-<target>.manifest.json
-<api-base>/<version>/pi-port-<version>-<target>.tar.gz
-<api-base>/<version>/pi-port-<version>-<target>.zip
+<api-base>/<version>/typo-<version>-<target>.manifest.json
+<api-base>/<version>/typo-<version>-<target>.tar.gz
+<api-base>/<version>/typo-<version>-<target>.zip
 ```
 
 Example per-target manifest:
 
 ```json
 {
-  "name": "pi-port-0.1.0-aarch64-apple-darwin",
+  "name": "typo-0.1.0-aarch64-apple-darwin",
   "version": "0.1.0",
   "target": "aarch64-apple-darwin",
-  "binary": "bin/pi-port",
-  "archive": "pi-port-0.1.0-aarch64-apple-darwin.tar.gz",
+  "binary": "bin/typo",
+  "archive": "typo-0.1.0-aarch64-apple-darwin.tar.gz",
   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   "size_bytes": 12345678
 }
@@ -107,7 +107,7 @@ Example per-target manifest:
 
 An aggregate `manifest.json` may use `kind`, `product`, `schemaVersion`, and a
 map under `artifacts` keyed by target. If present, those values must match
-`schemaVersion: 1`, `kind: "pi-port-managed-release"`, `product: "pi-port"`,
+`schemaVersion: 1`, `kind: "typo-managed-release"`, `product: "typo"`,
 the requested version, and the running target. `binary` defaults to the
 platform Rust binary name. `stripComponents` defaults to `1`; archives are
 expected to contain one top-level directory.
@@ -126,7 +126,7 @@ prerequisite, not treated as a successful update.
 Unit tests:
 
 ```text
-CARGO_TARGET_DIR=../.cargo-target cargo test --bin pi-port managed_update
+CARGO_TARGET_DIR=../.cargo-target cargo test --bin typo managed_update
 10 passed
 ```
 
@@ -141,10 +141,10 @@ The isolated fixture runner starts a loopback HTTP server, creates a separate
 
 ```text
 python3 tests/reference/managed-self-update.py \
-  --rust ../.cargo-target/debug/pi-port \
+  --rust ../.cargo-target/debug/typo \
   --upstream /tmp/pi-v100-tag-current \
   --pi /tmp/pi-v100-darwin-reference/pi/pi \
-  --distribution-manifest /path/to/dist/pi-port-0.1.1-<target>.manifest.json \
+  --distribution-manifest /path/to/dist/typo-0.1.1-<target>.manifest.json \
   --output tests/reference/managed-self-update-report.json
 ```
 
@@ -196,11 +196,11 @@ wrote them (sha256
   release with its exact SHA-256 and size, and the release holds no extra files
   (198 files for this package);
 - the previous 0.1.0 executable is unchanged and its release stays in place;
-- the installed `bin/pi-port` is a real file that reports `0.1.1`;
+- the installed `bin/typo` is a real file that reports `0.1.1`;
 - `current-version` becomes `0.1.1`, staging is empty, and the update lock is
   released;
 - a second launch of the activated executable reports
-  `pi-port is already up to date (v0.1.1)`, fetches only the version pointer,
+  `typo is already up to date (v0.1.1)`, fetches only the version pointer,
   installs nothing, and leaves `current-version` unchanged.
 
 Build that package from a scratch snapshot so the checked-in crate version
@@ -211,9 +211,9 @@ rsync -a --exclude .git --exclude target --exclude dist \
   ./ ../DF101-scratch-0.1.1/
 # set version = "0.1.1" in ../DF101-scratch-0.1.1/Cargo.toml
 cd ../DF101-scratch-0.1.1
-CARGO_TARGET_DIR=../.cargo-target cargo build --bin pi-port
+CARGO_TARGET_DIR=../.cargo-target cargo build --bin typo
 python3 scripts/package_distribution.py \
-  --binary ../.cargo-target/debug/pi-port \
+  --binary ../.cargo-target/debug/typo \
   --target aarch64-apple-darwin \
   --pinned-coding-agent /tmp/pi-v100-tag-current/packages/coding-agent \
   --pinned-root /tmp/pi-v100-tag-current \
@@ -222,7 +222,7 @@ python3 scripts/package_distribution.py \
 ```
 
 Both builds share `../.cargo-target`, so the scratch build replaces
-`debug/pi-port`; rebuild the worktree binary afterwards before running the
+`debug/typo`; rebuild the worktree binary afterwards before running the
 harness. The manifest must match the host target and be newer than the running
 version. Supplying an invalid manifest fails the verification run.
 

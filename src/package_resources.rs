@@ -4,7 +4,7 @@ use json::JsonValue as Value;
 use std::{
     collections::{HashMap, HashSet},
     fs,
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
 };
 
 pub(crate) const KINDS: [&str; 4] = ["extensions", "skills", "prompts", "themes"];
@@ -289,12 +289,26 @@ fn glob_paths(root: &Path, pattern: &str) -> Vec<PathBuf> {
     out
 }
 
+fn confined_entry(entry: &str) -> bool {
+    let path = Path::new(entry);
+    !path.is_absolute()
+        && !path.components().any(|part| {
+            matches!(
+                part,
+                Component::ParentDir | Component::RootDir | Component::Prefix(_)
+            )
+        })
+}
+
 fn manifest_paths(root: &Path, entries: &Value, kind: &str) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut filters = Vec::new();
     for entry in entries.members().filter_map(Value::as_str) {
         if overrides(entry) {
             filters.push(entry);
+            continue;
+        }
+        if !confined_entry(entry) {
             continue;
         }
         if !globbed(entry) {
@@ -504,3 +518,42 @@ pub(crate) fn upstream_sources(
         .collect();
     discover(r, kind, sources)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn manifest_paths_stay_inside_package_root() {
+        let base = std::env::temp_dir().join(format!(
+            "typo-package-resources-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let root = base.join("pkg");
+        fs::create_dir_all(root.join("extensions")).unwrap();
+        fs::write(root.join("extensions/a.js"), "export default function() {}").unwrap();
+        fs::write(root.join("extensions/b.js"), "export default function() {}").unwrap();
+        fs::write(base.join("outside.js"), "export default function() {}").unwrap();
+        let entries = json::array![
+            "extensions/a.js",
+            "../outside.js",
+            "extensions/../../outside.js",
+            "/etc/hosts",
+            "extensions/*.js"
+        ];
+        let mut paths = manifest_paths(&root, &entries, "extensions");
+        paths.sort();
+        paths.dedup();
+        assert_eq!(
+            paths,
+            [root.join("extensions/a.js"), root.join("extensions/b.js")]
+        );
+        assert!(paths.iter().all(|path| path.starts_with(&root)));
+        let _ = fs::remove_dir_all(&base);
+    }
+}
+

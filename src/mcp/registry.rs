@@ -58,6 +58,8 @@ struct Tool {
     document: search::Document,
     active: bool,
     direct: bool,
+    /// Reachable through `tool_search` instead of the direct tool list.
+    deferred: bool,
 }
 
 #[derive(PartialEq, Eq)]
@@ -299,6 +301,7 @@ fn server_entries(
                     original: original.into(),
                 },
                 direct: exposure == "direct",
+                deferred: exposure == "deferred",
                 active: exposure == "direct" || selection.explicit.contains(&name),
                 document,
                 definition,
@@ -1869,6 +1872,7 @@ impl Registry {
                         .map(|_| Self::resource_info(kind, direct)),
                     target: Target::Resource(kind),
                     direct,
+                    deferred: true,
                     definition,
                     document,
                     active,
@@ -1894,7 +1898,7 @@ impl Registry {
                 definitions
                     .push(tool.definition.clone())
                     .expect("tool definitions array");
-            } else if !tool.active {
+            } else if !tool.active && tool.deferred {
                 self.searchable.push(name.clone());
             }
             if !self.tools.contains_key(&name) {
@@ -2813,6 +2817,31 @@ mod tests {
         let result = registry.search(object! {query:"file"}).unwrap();
         assert_eq!(result["content"][0]["text"], "No matching tools found.");
         assert_eq!(result["details"]["loaded"], Value::new_array());
+    }
+
+    #[test]
+    fn search_only_lists_deferred_exposure_tools() {
+        let server = list::Server::registered(&object! {
+            name:"fixture", config:{command:"fixture", exposure:"codemode", toolExposure:{lookup:"deferred"}}
+        })
+        .unwrap();
+        let selection = Selection {
+            explicit: vec![],
+            excluded: vec![],
+            allowlist: false,
+        };
+        let tools = vec![
+            object! {name:"script_only", description:"script only tool", inputSchema:{type:"object"}},
+            object! {name:"lookup", description:"lookup tool", inputSchema:{type:"object"}}
+        ];
+        let entries = server_entries(&server, "", tools, &selection, false).unwrap();
+        let mut registry = Registry::default();
+        let mut definitions = Value::new_array();
+        registry.insert(entries, &mut definitions);
+        let result = registry
+            .search(object! {query:"tool", limit:10})
+            .unwrap();
+        assert_eq!(result["details"]["loaded"], json::array!["mcp__fixture__lookup"]);
     }
 
     fn lifecycle_state(test: &str) -> std::path::PathBuf {

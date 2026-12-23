@@ -9,7 +9,7 @@ standalone executable cannot be made to use those mocks.
 
 Usage:
   python3 tests/reference/managed-self-update.py \
-    --rust ../.cargo-target/debug/pi-port \
+    --rust ../.cargo-target/debug/typo \
     --upstream /tmp/pi-v100-tag-current \
     --pi /tmp/pi-v100-darwin-reference/pi/pi \
     --output /tmp/managed-self-update-report.json
@@ -171,8 +171,8 @@ def fixture(work: Path, rust: Path, old_version: str = "0.1.0") -> Path:
     shutil.rmtree(root, ignore_errors=True)
     old = root / "releases" / old_version
     (old / "bin").mkdir(parents=True)
-    shutil.copy2(rust, old / "bin" / "pi-port")
-    (old / "bin" / "pi-port").chmod(0o755)
+    shutil.copy2(rust, old / "bin" / "typo")
+    (old / "bin" / "typo").chmod(0o755)
     (old / "active.txt").write_text("previous immutable release\n")
     write_marker(root)
     (root / "current-version").write_text(f"{old_version}\n")
@@ -186,10 +186,10 @@ def archive_with_binary(target_root: Path, work: Path, name: str, version: str,
     payload = work / "payload"
     shutil.rmtree(payload, ignore_errors=True)
     (payload / "bin").mkdir(parents=True)
-    binary = payload / "bin" / "pi-port"
+    binary = payload / "bin" / "typo"
     binary.write_text(f"#!/bin/sh\nprintf '%s\\n' {binary_version}\n")
     binary.chmod(0o755)
-    (payload / "README.md").write_text("# fake rust pi-port release\n")
+    (payload / "README.md").write_text("# fake rust typo release\n")
     long_doc = payload / "docs" / ("payload-check-" + "x" * 110 + ".md")
     long_doc.parent.mkdir()
     long_doc.write_text("pax long path\n")
@@ -211,7 +211,7 @@ def publish(served: Path, target: str, version: str, archive: bytes | None = Non
             work: Path | None = None, extension: str = ".tar.gz") -> dict:
     release = served / "releases" / version
     release.mkdir(parents=True, exist_ok=True)
-    name = f"pi-port-{version}-{target}{extension}"
+    name = f"typo-{version}-{target}{extension}"
     if corrupt_archive:
         archive = b"this is not a gzip or tar archive\n"
         (release / name).write_bytes(archive)
@@ -225,7 +225,7 @@ def publish(served: Path, target: str, version: str, archive: bytes | None = Non
         "name": release.name,
         "version": version,
         "target": target,
-        "binary": "bin/pi-port",
+        "binary": "bin/typo",
         "archive": name,
         "sha256": hashlib.sha256(archive).hexdigest(),
         "size_bytes": len(archive),
@@ -242,8 +242,8 @@ def managed_case(work: Path, rust: Path, server: Server, target: str, version: s
     server.clear()
     detail = setup(root, work) or {}
     before_current = (root / "current-version").read_text()
-    before_old = sha256(root / "releases" / "0.1.0" / "bin" / "pi-port")
-    executable = root / "releases" / "0.1.0" / "bin" / "pi-port"
+    before_old = sha256(root / "releases" / "0.1.0" / "bin" / "typo")
+    executable = root / "releases" / "0.1.0" / "bin" / "typo"
     result = run(executable, root, server, work / "agent", invoke)
     detail.update(result)
     detail["requests"] = server.count()
@@ -316,14 +316,14 @@ def distribution_case(work: Path, rust: Path, server: Server, served: Path, targ
     checks = Checks()
     root = fixture(work, rust, old_version=rust_version)
     server.clear()
-    previous = root / "releases" / rust_version / "bin" / "pi-port"
+    previous = root / "releases" / rust_version / "bin" / "typo"
     before_old = sha256(previous)
     before_releases = sorted(path.name for path in (root / "releases").iterdir())
     first = run(previous, root, server, work / "agent", ["update", "--self"])
     first_requests = server.count()
 
     checks.expect(first["exitCode"] == 0, "distribution update exits successfully")
-    checks.expect(f"Updated pi-port from {rust_version} to {version}" in first["stdout"],
+    checks.expect(f"Updated typo from {rust_version} to {version}" in first["stdout"],
                   "distribution update reports the version pair")
     checks.expect(first["stderr"] == "", "distribution update has no error output")
     checks.expect((root / "current-version").read_text() == f"{version}\n",
@@ -452,7 +452,7 @@ def main() -> int:
             # GitHub releases publish the per-target manifest next to the archive.
             # The custom API base keeps this fixture entirely on loopback.
             release_dir = served / "releases" / version
-            (release_dir / "manifest.json").rename(release_dir / f"pi-port-{version}-{target}.manifest.json")
+            (release_dir / "manifest.json").rename(release_dir / f"typo-{version}-{target}.manifest.json")
             (served / "latest-version").write_text(json.dumps({"tag_name": f"v{version}"}) + "\n")
 
             def setup_success(root: Path, work: Path):
@@ -467,27 +467,27 @@ def main() -> int:
                 checks.expect(result["exitCode"] == 0, "managed update exits successfully")
                 checks.expect((root / "current-version").read_text() == f"{version}\n",
                               "current-version is atomically advanced")
-                checks.expect((root / "releases" / version / "bin" / "pi-port").is_file(),
+                checks.expect((root / "releases" / version / "bin" / "typo").is_file(),
                               "target release contains the Rust executable")
                 activated = subprocess.run(
-                    [str(root / "releases" / version / "bin" / "pi-port"), "--version"],
+                    [str(root / "releases" / version / "bin" / "typo"), "--version"],
                     check=True, capture_output=True, text=True).stdout.strip()
                 checks.expect(activated == version, "activated Rust executable reports the target version")
                 checks.expect((root / "releases" / "0.1.0" / "active.txt").is_file(),
                               "previous release remains immutable and active")
-                checks.expect(sha256(root / "releases" / "0.1.0" / "bin" / "pi-port") == before_old,
+                checks.expect(sha256(root / "releases" / "0.1.0" / "bin" / "typo") == before_old,
                               "previous release executable is unchanged")
                 checks.expect(list((root / "staging").iterdir()) == [],
                               "staging is empty after success")
                 checks.expect(not (root / "update.lock").exists(), "update lock is released")
-                checks.expect("Updated pi-port from 0.1.0 to 9.9.9" in result["stdout"],
+                checks.expect("Updated typo from 0.1.0 to 9.9.9" in result["stdout"],
                               "success message matches the update pair")
                 checks.expect(result["stderr"] == "", "successful update has no error output")
-                checks.expect(any(path.endswith(f"/pi-port-{version}-{target}.manifest.json")
+                checks.expect(any(path.endswith(f"/typo-{version}-{target}.manifest.json")
                                   for path in detail["requests"]), "per-target manifest fetched after HTTP 404")
                 checks.expect(any(path.endswith("/manifest.json") for path in detail["requests"]),
                               "release manifest was fetched from the loopback server")
-                checks.expect(any(path.endswith(f"pi-port-{version}-{target}.tar.gz")
+                checks.expect(any(path.endswith(f"typo-{version}-{target}.tar.gz")
                                   for path in detail["requests"]),
                               "Rust-owned target archive was fetched from the loopback server")
                 long_doc = root / "releases" / version / "docs" / (
@@ -534,7 +534,7 @@ def main() -> int:
                               "concurrent update downloads no archive")
                 checks.expect(not any(path.endswith("/manifest.json") for path in detail["requests"]),
                               "concurrent update downloads no manifest")
-                checks.expect("Updated pi-port from" not in result["stdout"],
+                checks.expect("Updated typo from" not in result["stdout"],
                               "concurrent update never reports success")
 
             report["rustCases"].append(managed_case(
@@ -581,7 +581,7 @@ def main() -> int:
                               "failed extraction leaves no target release")
                 checks.expect(list((root / "staging").iterdir()) == [],
                               "failed extraction removes the staging directory")
-                checks.expect("Updated pi-port from" not in result["stdout"],
+                checks.expect("Updated typo from" not in result["stdout"],
                               "failed extraction never reports success")
 
             report["rustCases"].append(managed_case(
@@ -647,8 +647,8 @@ def main() -> int:
                     checks.expect(result["exitCode"] == 0, "zip artifact update exits successfully")
                     checks.expect((root / "current-version").read_text() == f"{version_zip}\n",
                                   "zip artifact advances current-version")
-                    checks.expect((root / "releases" / version_zip / "bin" / "pi-port").is_file(),
-                                  "zip artifact installs bin/pi-port")
+                    checks.expect((root / "releases" / version_zip / "bin" / "typo").is_file(),
+                                  "zip artifact installs bin/typo")
                     checks.expect(any(path.endswith(".zip") for path in detail["requests"]),
                                   "zip artifact is fetched from the loopback server")
 
@@ -663,7 +663,7 @@ def main() -> int:
             root = fixture(work, rust)
             outside = work / "outside" / "bin"
             outside.mkdir(parents=True)
-            outside_binary = outside / "pi-port"
+            outside_binary = outside / "typo"
             shutil.copy2(rust, outside_binary)
             outside_binary.chmod(0o755)
             server.clear()
@@ -687,7 +687,7 @@ def main() -> int:
             outside_package = work / "outside-package"
             outside_package.mkdir()
             server.clear()
-            result = run(root / "releases" / "0.1.0" / "bin" / "pi-port",
+            result = run(root / "releases" / "0.1.0" / "bin" / "typo",
                          root, server, work / "agent", ["update", "--self"],
                          extra={"PI_PACKAGE_DIR": str(outside_package)})
             checks = Checks()
@@ -712,12 +712,12 @@ def main() -> int:
             fixed_dir.mkdir(parents=True, exist_ok=True)
             fixed_body = b"this is not a compressed archive\n"
             (fixed_dir / "real-payload.tgz").write_bytes(fixed_body)
-            (fixed_dir / f"pi-port-{version_fixed}-{target}.manifest.json").write_text(
+            (fixed_dir / f"typo-{version_fixed}-{target}.manifest.json").write_text(
                 json.dumps({
-                    "name": f"pi-port-{version_fixed}-{target}",
+                    "name": f"typo-{version_fixed}-{target}",
                     "version": version_fixed,
                     "target": target,
-                    "binary": "bin/pi-port",
+                    "binary": "bin/typo",
                     "archive": f"{server.base}/releases/{version_fixed}/real-payload.tgz",
                     "sha256": hashlib.sha256(fixed_body).hexdigest(),
                     "size_bytes": len(fixed_body),
@@ -743,7 +743,7 @@ def main() -> int:
                               "fixed staging failure installs no release")
                 checks.expect(list((root / "staging").iterdir()) == [],
                               "fixed staging failure cleans the staging directory")
-                checks.expect("Updated pi-port from" not in result["stdout"],
+                checks.expect("Updated typo from" not in result["stdout"],
                               "fixed staging failure never reports success")
 
             report["rustCases"].append(managed_case(
@@ -757,7 +757,7 @@ def main() -> int:
                     work=work)
             symlink_dir_payload = work / "symlink-dir-payload"
             (symlink_dir_payload / "bin").mkdir(parents=True, exist_ok=True)
-            symlink_dir_binary = symlink_dir_payload / "bin" / "pi-port"
+            symlink_dir_binary = symlink_dir_payload / "bin" / "typo"
             symlink_dir_binary.write_text(f"#!/bin/sh\nprintf '%s\\n' {version_symlink_dir}\n")
             symlink_dir_binary.chmod(0o755)
 
@@ -792,7 +792,7 @@ def main() -> int:
                     work=work)
             symlink_bin_payload = work / "symlink-bin-payload"
             symlink_bin_payload.mkdir(parents=True, exist_ok=True)
-            symlink_bin_target = symlink_bin_payload / "pi-port"
+            symlink_bin_target = symlink_bin_payload / "typo"
             symlink_bin_target.write_text(
                 f"#!/bin/sh\nprintf '%s\\n' {version_symlink_binary}\n")
             symlink_bin_target.chmod(0o755)
@@ -800,7 +800,7 @@ def main() -> int:
             def setup_symlink_binary(root: Path, _work: Path):
                 release = root / "releases" / version_symlink_binary
                 (release / "bin").mkdir(parents=True)
-                (release / "bin" / "pi-port").symlink_to(symlink_bin_target)
+                (release / "bin" / "typo").symlink_to(symlink_bin_target)
 
             def verify_symlink_binary(checks: Checks, root: Path, result: dict,
                                       before_current: str, before_old: str, detail: dict):

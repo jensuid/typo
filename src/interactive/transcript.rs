@@ -3743,7 +3743,13 @@ mod renderer_text_tests {
         let rendered = super::response_stats_line_for_width(&msg, &md, 80).expect("stats line");
         assert!(rendered.contains("50.0 tok/s"), "{rendered:?}");
         assert!(rendered.contains("2.5s"), "{rendered:?}");
-        assert!(rendered.contains("2026-11-29"), "{rendered:?}");
+        // The finish time renders in the local zone; derive the expected date
+        // from the same helper so the test does not depend on the host TZ.
+        let expected = crate::session::local_datetime(1_795_986_000_000);
+        assert!(
+            rendered.contains(&expected[..10]),
+            "{rendered:?} missing local date {expected}"
+        );
 
         // Ultra-narrow splits (< 30 cols) omit the stats line so it never wraps over reply text.
         assert!(super::response_stats_line_for_width(&msg, &md, 13).is_none());
