@@ -64,7 +64,7 @@ operation through its CLI and RPC modes:
 
 | TypeScript SDK operation | Rust port equivalent |
 | --- | --- |
-| `createAgentSession()` | Start `pi-port` in print/JSON/RPC mode with the same cwd, settings, resources, and credentials |
+| `createAgentSession()` | Start `typo` in print/JSON/RPC mode with the same cwd, settings, resources, and credentials |
 | `session.prompt(text)` | Positional prompt, JSON-mode prompt, or RPC `prompt` |
 | `session.subscribe(event => …)` | JSON event stream or RPC events (`message_update`, `agent_end`, `agent_settled`, …) |
 | `getLastAssistantText()` / `session.messages` | Print-mode result, JSON events, or RPC `get_messages` |
@@ -257,7 +257,7 @@ between the two runtimes, so both sides normalize it to one canonical message.
 
 ```sh
 python3 tests/reference/package-sdk-provider-callbacks.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 # RESULT: PASS
 ```
 
@@ -278,7 +278,7 @@ instead.
 
 ```sh
 python3 tests/reference/package-sdk-oauth-login.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 # RESULT: PASS
 ```
 
@@ -295,7 +295,7 @@ virtual model. No network or credentials are used.
 ```sh
 cargo build --locked --offline
 python3 tests/reference/package-sdk-surface.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 # RESULT: PASS
 ```
 
@@ -327,10 +327,10 @@ Focused checks run in this worktree (macOS arm64, Rust 1.92):
 | `node --check src/extensions/host.cjs` | ok |
 | `cargo build --locked --offline` | ok |
 | `cargo check --locked --offline` | ok |
-| `python3 tests/reference/package-sdk-surface.py <official-pi> target/debug/pi-port` | **PASS** |
-| `python3 tests/reference/package-sdk-provider-callbacks.py <official-pi> target/debug/pi-port` | **PASS** |
-| `python3 tests/reference/package-sdk-oauth-login.py <official-pi> target/debug/pi-port` | **PASS** |
-| `python3 tests/reference/providers-suite.py --upstream <built-pi> --pi <official-pi> --rust target/debug/pi-port` | 30/30 in both hosts |
+| `python3 tests/reference/package-sdk-surface.py <official-pi> target/debug/typo` | **PASS** |
+| `python3 tests/reference/package-sdk-provider-callbacks.py <official-pi> target/debug/typo` | **PASS** |
+| `python3 tests/reference/package-sdk-oauth-login.py <official-pi> target/debug/typo` | **PASS** |
+| `python3 tests/reference/providers-suite.py --upstream <built-pi> --pi <official-pi> --rust target/debug/typo` | 30/30 in both hosts |
 | `cargo test --locked --offline --test resources` | 67 passed |
 | `cargo test --locked --offline --test packages` | 9 passed |
 

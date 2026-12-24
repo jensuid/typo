@@ -18,7 +18,7 @@ For synchronous functions with JSON-safe inputs and outputs in `node:test` suite
 
 ```sh
 node tests/reference/run-node-suite.mjs "$PI_UPSTREAM/packages/tui/test/visible-width.test.ts" \
-  ../src/utils.ts visibleWidth -- cargo test --locked --bin pi-port \
+  ../src/utils.ts visibleWidth -- cargo test --locked --bin typo \
   width::tests::upstream_suite_adapter -- --ignored --exact
 ```
 

@@ -66,6 +66,12 @@ that an unparsable configured package manifest aborts startup in both CLIs.
 Official Pi reports a JSON `SyntaxError` for the last case; Rust returns
 `Invalid package config <path>.` Both fail before commands are listed.
 
+Package manifest paths (`pi.extensions`, `pi.skills`, `pi.prompts`,
+`pi.themes`) must be relative and stay inside the package root. Entries with
+`..` or absolute paths, and exact or globbed entries whose symlink target
+resolves outside the package root, are ignored; symlinks that resolve inside
+the root remain valid.
+
 `DefaultResourceLoader` exposes pre-reload collections and override callbacks through Pi's public SDK. These cases remain open in the Rust port. The native discovery tests cover filesystem and selection behavior. The case ledger also tracks the SDK error type, factory order and hidden source metadata separately. [Resource loader case report](../tests/reference/upstream-suites/S06c654b176.json).
 
 ## Upstream cases mapped

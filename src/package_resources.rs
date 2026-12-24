@@ -301,6 +301,13 @@ fn confined_entry(entry: &str) -> bool {
 }
 
 fn manifest_paths(root: &Path, entries: &Value, kind: &str) -> Vec<PathBuf> {
+    let Ok(real_root) = root.canonicalize() else {
+        return Vec::new();
+    };
+    let confined = |path: &Path| {
+        path.canonicalize()
+            .is_ok_and(|real| real.starts_with(&real_root))
+    };
     let mut out = Vec::new();
     let mut filters = Vec::new();
     for entry in entries.members().filter_map(Value::as_str) {
@@ -314,16 +321,20 @@ fn manifest_paths(root: &Path, entries: &Value, kind: &str) -> Vec<PathBuf> {
         if !globbed(entry) {
             let path = crate::path_input::resolve(root, Path::new(entry))
                 .unwrap_or_else(|_| root.join(entry));
-            expand(path, kind, &mut out);
+            if confined(&path) {
+                expand(path, kind, &mut out);
+            }
             continue;
         }
         for pat in crate::package_glob::expand(entry) {
             for path in glob_paths(root, &pat) {
-                expand(path, kind, &mut out);
+                if confined(&path) {
+                    expand(path, kind, &mut out);
+                }
             }
         }
     }
-    out.retain(|p| filtered(p, root, &filters, false) == Some(true));
+    out.retain(|p| filtered(p, root, &filters, false) == Some(true) && confined(p));
     out
 }
 fn collect(root: &Path, source: &ConfiguredSource, kind: &str) -> Vec<PackageResource> {
@@ -553,6 +564,51 @@ mod tests {
             [root.join("extensions/a.js"), root.join("extensions/b.js")]
         );
         assert!(paths.iter().all(|path| path.starts_with(&root)));
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn manifest_paths_reject_symlinks_that_leave_package_root() {
+        use std::os::unix::fs::symlink;
+
+        let base = std::env::temp_dir().join(format!(
+            "typo-package-resources-symlink-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let root = base.join("pkg");
+        let outside = base.join("outside");
+        fs::create_dir_all(root.join("extensions")).unwrap();
+        fs::create_dir_all(&outside).unwrap();
+        fs::write(root.join("extensions/a.js"), "export default function() {}").unwrap();
+        fs::write(outside.join("secret.js"), "export default function() {}").unwrap();
+        symlink(outside.join("secret.js"), root.join("extensions/link.js")).unwrap();
+        symlink(&outside, root.join("extensions/outdir")).unwrap();
+        symlink(
+            root.join("extensions/a.js"),
+            root.join("extensions/inside-link.js"),
+        )
+        .unwrap();
+        let entries = json::array![
+            "extensions/link.js",
+            "extensions/outdir",
+            "extensions/*.js",
+            "extensions/inside-link.js"
+        ];
+        let mut paths = manifest_paths(&root, &entries, "extensions");
+        paths.sort();
+        paths.dedup();
+        assert_eq!(
+            paths,
+            [
+                root.join("extensions/a.js"),
+                root.join("extensions/inside-link.js")
+            ]
+        );
         let _ = fs::remove_dir_all(&base);
     }
 }

@@ -2821,6 +2821,14 @@ globalThis[Symbol.for("typo.codex-websocket-debug")] = {
     },
 };
 let loadingExtensions = false;
+function subscribedEvents() {
+    const events = new Set(hooks.keys());
+    if (!hasMcpConnector) events.add("session_start");
+    return [...events];
+}
+function publishSubscribedEvents() {
+    write(JSON.stringify({subscribedEvents:subscribedEvents()}) + "\n");
+}
 let activeExtensions = new Set();
 function mcpServerApi(path, local) {
     const assertActive = () => {
@@ -3159,6 +3167,7 @@ async function initialize(request) {
                     if (!loadingExtensions) {
                         if (!hooks.has(name)) hooks.set(name, []);
                         hooks.get(name).push({handler:registeredHandler, path});
+                        publishSubscribedEvents();
                     }
                     return () => {
                         const index = listeners.indexOf(registration);
@@ -3170,6 +3179,7 @@ async function initialize(request) {
                             if (hookIndex >= 0) bucket.splice(hookIndex, 1);
                             if (bucket.length === 0) hooks.delete(name);
                         }
+                        if (!loadingExtensions) publishSubscribedEvents();
                     };
                 }});
                 registration = {markdownTransformer, localMessages, localEntries, providerChanges, virtualChanges, localServers, localCommands, localShortcuts, registered, localFlags, pendingDefaults, listeners};
@@ -3301,9 +3311,7 @@ async function initialize(request) {
     const renderers=[...tools.values()].filter(t=>typeof t.renderCall==="function" || typeof t.renderResult==="function").map(t=>t.name);
     const mcpReplacement = registeredCommands.find(command => command.name === "mcp")?.sourceInfo.path;
     hasMcpConnector = (request.builtinMcp && !mcpReplacement) || hooks.has("mcp_servers_change");
-    const subscribedEvents = new Set(hooks.keys());
-    if (!hasMcpConnector) subscribedEvents.add("session_start");
-    return {transformsMarkdown:markdownTransformers.length > 0, messageRenderers:[...messageRenderers.keys()], entryRenderers:[...entryRenderers.keys()], loadedExtensions:reportExtensions,mcpServers:[...mcpServers.values()], mcpReplacement, llamaCommand, renderers, functions, commands:listed, shortcuts:[...shortcuts].map(([key,s]) => ({key, description:s.description ?? s.path, path:s.path})), events:[...subscribedEvents], flags, errors};
+    return {transformsMarkdown:markdownTransformers.length > 0, messageRenderers:[...messageRenderers.keys()], entryRenderers:[...entryRenderers.keys()], loadedExtensions:reportExtensions,mcpServers:[...mcpServers.values()], mcpReplacement, llamaCommand, renderers, functions, commands:listed, shortcuts:[...shortcuts].map(([key,s]) => ({key, description:s.description ?? s.path, path:s.path})), events:subscribedEvents(), flags, errors};
 }
 
 function promptSkillList(skills, selected) {

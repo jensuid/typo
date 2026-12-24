@@ -21,7 +21,7 @@ independent Rust CLI owned by dennisonbertram (see [README.md](../README.md)).
 ```sh
 cargo build --locked --offline
 python3 tests/reference/extension-api-surface.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 # RESULT: PASS
 ```
 
@@ -81,7 +81,7 @@ Session replacement/navigation/compaction has its own fixture:
 
 ```sh
 python3 tests/reference/extension-session-operations.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 # PASS: 23 session-operation cases match Pi and the Rust port
 ```
 

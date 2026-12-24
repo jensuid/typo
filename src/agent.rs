@@ -8393,7 +8393,7 @@ impl Agent {
         busy: bool,
         sink: &Events,
     ) -> Result<Option<crate::rpc::Prompt>, Error> {
-        if !self.extensions.commands.intercepts_input {
+        if !self.extensions.commands.intercepts_input() {
             return Ok(Some(prompt));
         }
         let (text, images) = prompt;
@@ -8478,7 +8478,7 @@ impl Agent {
                     text
                 };
                 if self.extensions.listens("before_agent_start")
-                    && !self.extensions.commands.intercepts_input
+                    && !self.extensions.commands.intercepts_input()
                 {
                     let mut candidates = vec![(text, followup_images)];
                     while matches!(self.triggered_messages.get(queued_before_compaction),
@@ -9226,7 +9226,7 @@ impl Agent {
             let queue = queue.as_mut()?;
             if queue.len() <= 1 {
                 None
-            } else if !self.extensions.commands.intercepts_input && queue.iter().all(|input| {
+            } else if !self.extensions.commands.intercepts_input() && queue.iter().all(|input| {
                 matches!(
                     &input.input,
                     crate::rpc::StartedInput::ExtensionUser((_, _), false)
@@ -9253,7 +9253,7 @@ impl Agent {
             }
         };
         let mut followup = turns.lock().unwrap().as_mut()?.pop_front()?;
-        let (followup_text, followup_images) = if self.extensions.commands.intercepts_input {
+        let (followup_text, followup_images) = if self.extensions.commands.intercepts_input() {
             match self.intercept_prompt(
                 (followup_text, followup_images),
                 "extension",
@@ -9309,7 +9309,7 @@ impl Agent {
             request: sink.preflight_request.clone(),
             discarded: discarded.clone(),
             arbitrated: true,
-            acknowledge_before_start: !sink.preflight_turn && self.extensions.commands.intercepts_input,
+            acknowledge_before_start: !sink.preflight_turn && self.extensions.commands.intercepts_input(),
             suppressed: Arc::new(AtomicBool::new(false)),
         };
         let (original_sent_tx, original_sent_rx) = std::sync::mpsc::channel::<()>();

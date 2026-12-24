@@ -48,7 +48,7 @@ cold-build Rust). `PARTIAL` = topic-level evidence only, no 1:1 case map.
 | V4 | `python3 -m py_compile tests/reference/tui-editor-parity.py` + case-battery decode | Syntax OK; all 10 key batteries decode to the expected upstream texts |
 | V5 | `python3 -c "import pty; pty.openpty()"` in this sandbox | `OSError: out of pty devices` — no PTY run (Pi, Rust, or upstream virtual-terminal PTY) was executed in this pass |
 | V6 | Rust test-name audit (`grep` over `tests/terminal.rs`, `src/editor.rs`, `src/fuzzy.rs`, `src/editor_layout.rs`, `src/display_rows.rs`) | Every Rust test named below exists at the cited file; none was re-run (no cold build per lane instructions) |
-| V7 | C11 editor pass: `cargo test --locked --test terminal -- --test-threads=1`, `cargo test --locked --bin pi-port editor`, then the differential below | 46 terminal tests and 9 editor unit tests passed; the differential printed `ALL TUI EDITOR PARITY CASES MATCH` |
+| V7 | C11 editor pass: `cargo test --locked --test terminal -- --test-threads=1`, `cargo test --locked --bin typo editor`, then the differential below | 58 terminal tests and 18 editor unit tests in the current tree; the differential printed `ALL TUI EDITOR PARITY CASES MATCH` |
 
 ## Observed mismatches and limits
 
@@ -57,7 +57,7 @@ cold-build Rust). `PARTIAL` = topic-level evidence only, no 1:1 case map.
 | M1 | The initial inventory sandbox denied PTY allocation and loopback binds. The C11 pass later ran the editor PTY suite and differential on macOS (V7); other `PTY` rows still rest on the committed fixtures plus HANDOFF's prior passes and need a reconciler re-run. | Env |
 | M2 | The pinned source tree alone cannot run most upstream TUI suites (missing `node_modules`, V3). Upstream oracle runs need the built test tree (`/tmp/pi-v100-upstream-tests.5aFxGZ`, per the inventory) — a prerequisite gap, not a Pi failure. | Env |
 | M3 | On macOS, the reconciler ran the new PTY differential against official Pi and the integrated executable. Both modes matched on all ten editing sequences, history recall, and Ctrl+D exit. Pressing Up recalled the last submission with the cursor at its start. | Verified |
-| M4 | Rust `--version` prints the crate version (`0.1.0` lineage), not `1.0.0` (already recorded in the inventory). Unchanged here; observable difference to keep visible. | Known diff |
+| M4 | Rust `--version` prints the crate version (`0.1.26`), not `1.0.0` (already recorded in the inventory). Unchanged here; observable difference to keep visible. | Known diff |
 | M5 | HANDOFF's known-failing `preprompt-compaction-followup.py` touches extension `before_agent_start` prompt ordering. It is a compaction/RPC lane item, listed under Remaining gaps so the hook surface here does not silently claim it. | Known fail |
 | M6 | A later run in this branch did allocate real PTYs and executed the extension-rendering differential (new section below) against official Pi and the Rust binary. M1/M3 still describe the first-pass editor differential, which remains for the reconciler. | Verified |
 
@@ -100,11 +100,11 @@ ordinary editing keys to the native editor.
 | --- | --- | --- | --- |
 | `wrap-ansi.test.ts` (19), `visible-width.test.ts` (4), `truncate-to-width.test.ts` (16), `truncated-text.test.ts` (9), `tab-width.test.ts` (4) | `TS-UNIT` → `UNIT` | [display_rows.rs::plugin_colors_wrap_at_visible_columns_and_resume_on_scrolled_rows](../src/display_rows.rs), `each_wrapped_link_row_has_a_complete_hyperlink`, `bel_hyperlink_reopens_and_closes_with_bel_on_each_row`, `osc_and_apc_sequences_do_not_count_toward_row_width`, `raw_tab_counts_three_cells_when_wrapping`; [width.rs::pi_visible_width_cases](../src/width.rs) (Pi oracle values incl. tab=3, Indic/Myanmar spacing); [editor_layout.rs::wraps_at_word_boundaries_and_counts_display_cells](../src/editor_layout.rs) | PARTIAL — ANSI-order slice regression still has no Rust slice helper to name |
 | `layout.test.ts` (17) | `TS-UNIT` → `UNIT` | [editor_layout.rs::vertical_column_tracks_clamping_across_resizes](../src/editor_layout.rs), `moves_through_every_wrapped_row_and_clamps_across_empty_rows`, `extension_footer_truncates_one_line_at_grapheme_boundaries` | PARTIAL |
-| `markdown.test.ts` (85), `latex.test.ts` (20) | `TS-UNIT` → `PTY` | [terminal.rs::saved_assistant_markdown_renders_with_the_tui_theme_and_terminal_link_capabilities](../tests/terminal.rs) | PARTIAL — LaTeX rendering has no named Rust case; markdown is screen-level, not block-for-block |
+| `markdown.test.ts` (85), `latex.test.ts` (20) | `TS-UNIT` → `PTY`/`UNIT` | [terminal.rs::saved_assistant_markdown_renders_with_the_tui_theme_and_terminal_link_capabilities](../tests/terminal.rs); [markdown/latex.rs::matches_pinned_public_latex_calls](../src/interactive/markdown/latex.rs) (149 pinned calls) | PARTIAL — markdown is screen-level, not block-for-block; LaTeX command coverage is named |
 | `tui-render.test.ts` (28), `tui-alt-screen.test.ts` (64), `tui-shrink.test.ts` (1) | `TS-UNIT` (virtual terminal) → `PTY` | [terminal.rs::fullscreen_scrolls_the_session_transcript_and_preserves_the_draft](../tests/terminal.rs), `terminal_modes_editing_and_exit_output` (alt-screen enter/leave + resize assertions in [editor.py](../tests/fixtures/editor.py)) | PARTIAL — render-churn and shrink-to-fit diffs are TS-harness only today |
 | `regression-overlay-cjk-boundary.test.ts` (4), `regression-regional-indicator-width.test.ts` (5), `regression-slice-by-column-ansi-order.test.ts` (2), `bug-regression-isimageline-startswith-bug.test.ts` (11) | `TS-UNIT` → `UNIT`/— | [display_rows.rs::isolated_regional_indicator_wraps_as_two_cells](../src/display_rows.rs) + [width.rs::pi_visible_width_cases](../src/width.rs) cover the regional-indicator cases; CJK-boundary overlay compositing and slice-order have no Rust slice/composite helper to name; `isImageLine` asserts a TS image-protocol helper with no Rust equivalent surface | PARTIAL (regional) / GAP (CJK composite, slice order, isImageLine) |
 | `colors.test.ts` (4), `terminal-colors.test.ts` (6) | `TS-UNIT` → `PTY` | Theme/PTY coverage via `saved_assistant_markdown…` and `extension_theme_catalog_named_selection_and_runtime_instance` | PARTIAL |
-| `terminal-image.test.ts` (73) | `TS-UNIT` → `PTY` | Image cases ride the transcript PTY fixtures; no image-protocol-named Rust test | PARTIAL — Kitty/iTerm cell-size cases unnamed |
+| `terminal-image.test.ts` (73) | `TS-UNIT` → `PTY`/`UNIT` | [terminal_image.rs::converts_gif_and_exif_oriented_jpeg_to_png](../src/terminal_image.rs), `kitty_ids_are_stable_per_identity_and_cached_per_width`; transcript PTY fixtures cover rendering | PARTIAL — remaining Kitty/iTerm cell-size cases unnamed |
 | `terminal.test.ts` (22) | `TS-UNIT`+`NATIVE` → `PTY` | [terminal.rs::terminal_modes_editing_and_exit_output](../tests/terminal.rs) incl. termios restore assertion in [editor.py](../tests/fixtures/editor.py) | PARTIAL; SIGWINCH/EACCES case is platform-specific (below) |
 
 ## `packages/tui/test` — overlays, lists, mouse
@@ -218,7 +218,7 @@ silence.
 Run it with:
 
 ```sh
-python3 tests/reference/tui-editor-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+python3 tests/reference/tui-editor-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 ```
 
 ## Extension rendering differential (executed, true PTY)
@@ -234,11 +234,11 @@ environment. No provider, network, credential, or live model is used.
 ```sh
 # truecolor (default run)
 python3 tests/reference/extension-render-parity.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 
 # indexed 256-color fallback
 PARITY_COLOR=256 python3 tests/reference/extension-render-parity.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 ```
 
 Both commands finished `All extension-owned rendering markers match.` The
@@ -316,9 +316,11 @@ not fail on their offsets:
    height also changes the proportional thumb height, even though both use the
    same geometry formulas.
 4. **Core user-message styling.** Pi renders user messages with a dark
-   cyan background (`rgb(33,59,73)`) and light text (`rgb(222,224,225)`);
-   the Rust prompt/transcript path does not. Extension markers are unaffected,
-   so this is recorded rather than folded into the extension diff.
+   cyan background (`rgb(33,59,73)`) and light text (`rgb(222,224,225)`).
+   The Rust prompt/transcript path now matches: `format_user_block` in
+   `src/interactive/markdown.rs` draws the `❯` chevron and full-width
+   `userMessageBg` band when the theme defines those colors, with the
+   plain chevron fallback otherwise. Extension markers are unaffected.
 
 ### PTY setup requirements recorded by this pass
 
@@ -390,11 +392,11 @@ cargo test --locked --test terminal --test events --test resources --test rpc
 cargo test --locked editor fuzzy display_rows editor_layout keybinding_config
 
 # Editor differential in this lane (needs free PTY devices, no network)
-python3 tests/reference/tui-editor-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+python3 tests/reference/tui-editor-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 
 # Executed extension-rendering differential (truecolor + indexed fallback)
-python3 tests/reference/extension-render-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
-PARITY_COLOR=256 python3 tests/reference/extension-render-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+python3 tests/reference/extension-render-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
+PARITY_COLOR=256 python3 tests/reference/extension-render-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 
 # Upstream oracle (needs the built test tree, not the bare pinned source)
 node --test packages/tui/test/editor.test.ts packages/tui/test/fuzzy.test.ts packages/tui/test/wrap-ansi.test.ts
@@ -404,7 +406,7 @@ Native build for the final integrated binary (root agent, from HANDOFF):
 
 ```sh
 cargo build --locked --release
-python3 benchmarks/cli.py /tmp/pi-v100-darwin-reference/pi/pi target/release/pi-port
+python3 benchmarks/cli.py /tmp/pi-v100-darwin-reference/pi/pi target/release/typo
 ```
 
 ### Native PTY observations on November 27

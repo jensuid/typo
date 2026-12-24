@@ -16,7 +16,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Condvar, Mutex, mpsc};
+use std::sync::{Arc, Condvar, Mutex, RwLock, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -531,8 +531,7 @@ fn upstream_codex_streams_sse_events_and_text() {
         object! {type:"response.completed", response:{status:"completed", usage:{input_tokens:5, output_tokens:3, total_tokens:8, input_tokens_details:{cached_tokens:0}}}},
     ];
     let server = HttpServer::new(vec![Reply::sse(sse(&events))]);
-    let mut listened = HashSet::new();
-    listened.insert("provider_stream_event".into());
+    let listened = Arc::new(RwLock::new(HashSet::from(["provider_stream_event".into()])));
     let captured = Arc::new(Mutex::new(Vec::new()));
     let observer = ProviderObserver::for_capture(&listened, Arc::clone(&captured));
     let (result, _) = execute_observed(
@@ -599,8 +598,7 @@ fn upstream_codex_streams_auto_websocket_events_and_end_turn() {
     let server = CombinedServer::new(Arc::new(no_http), ws);
     let model = model("gpt-5.1-codex");
     let run = Run::default().transport("auto").session("session-auto");
-    let mut listened = HashSet::new();
-    listened.insert("provider_stream_event".into());
+    let listened = Arc::new(RwLock::new(HashSet::from(["provider_stream_event".into()])));
     let captured = Arc::new(Mutex::new(Vec::new()));
     let observer = ProviderObserver::for_capture(&listened, Arc::clone(&captured));
     let (result, _) = execute_combined_transcript_with(

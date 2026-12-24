@@ -29,7 +29,7 @@ only representation difference found (empty `--provider`/`--model` values).
   deterministic random vectors (seed 12012). The only difference was empty
   `--provider`/`--model` values.
 - Public CLI differential:
-  `python3 tests/reference/cli-argument-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port`
+  `python3 tests/reference/cli-argument-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo`
   reported 0 differences across 51 scenarios.
 
 ## Title-to-assertion mapping

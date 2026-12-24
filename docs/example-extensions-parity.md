@@ -19,7 +19,7 @@ Use the official Pi 1.0.0 executable and the examples directory from the same di
 
 ```sh
 cargo build --locked
-python3 tests/reference/example-extensions-matrix.py "$PI_BINARY" target/debug/pi-port "$PI_EXAMPLES_DIR"
+python3 tests/reference/example-extensions-matrix.py "$PI_BINARY" target/debug/typo "$PI_EXAMPLES_DIR"
 ```
 
 The fixture checks RPC startup, module diagnostics and registered commands for all 14 examples. A deliberately broken extension checks that a missing import counts as a failure even when the CLI still answers RPC requests.

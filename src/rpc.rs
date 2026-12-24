@@ -406,9 +406,6 @@ struct Server {
     idle_history_recorded: bool,
     pending_compact: Option<Value>,
     pending_prompt: Option<Value>,
-    user_bash_hook: bool,
-    before_switch_hook: bool,
-    before_fork_hook: bool,
     pending_switches: VecDeque<(Value, Replacement)>,
     /// A tree navigation owns the session. It reports `isCompacting` like a
     /// compaction, but Pi cancels it when the session is switched.
@@ -466,9 +463,6 @@ impl Server {
         }
         let s = agent.session.as_ref().unwrap();
         self.scope = agent.scope.clone();
-        self.user_bash_hook = agent.listens("user_bash");
-        self.before_switch_hook = agent.listens("session_before_switch");
-        self.before_fork_hook = agent.listens("session_before_fork");
         for prompt in self.settled_prompts.drain(..) {
             if let SettledPrompt::Rpc(cmd) = prompt {
                 write(response(&cmd, Err("Session replaced".into())))?;
@@ -953,7 +947,7 @@ impl Server {
                 let prompt = crate::input::extension_prompt(&content)?;
                 let expand = options["expandPromptTemplates"] == true;
                 if self.state["isStreaming"] == true {
-                    if self.extension_commands.intercepts_input {
+                    if self.extension_commands.intercepts_input() {
                         let mut event = object! {"type":"input",source:"extension",text:prompt.0};
                         if !prompt.1.is_empty() {
                             event["images"] =
@@ -1517,7 +1511,7 @@ impl Server {
         let progress = tx.clone();
         let id = cmd["id"].clone();
         let shell = self.shell.clone();
-        let hook = self.user_bash_hook.then(|| {
+        let hook = self.listens("user_bash").then(|| {
             user_bash::Hook::new(
                 &self.extension_commands,
                 self.command_context(),
@@ -1657,7 +1651,7 @@ impl Server {
         } else {
             None
         };
-        if self.before_switch_hook
+        if self.listens("session_before_switch")
             && self.dispatch_session_hook(Agent::before_switch(path.map(std::path::Path::new)))?["cancel"]
                 == true
         {
@@ -1700,7 +1694,7 @@ impl Server {
         }
         let mut event = Agent::before_fork(entry_id.as_str().unwrap_or(""), position == "at");
         event["entryId"] = entry_id.clone();
-        if self.before_fork_hook && self.dispatch_session_hook(event)?["cancel"] == true {
+        if self.listens("session_before_fork") && self.dispatch_session_hook(event)?["cancel"] == true {
             return Ok(None);
         }
         let (target, selected_text) = if position == "at" {
@@ -2206,7 +2200,7 @@ impl Server {
             return self.extension_commands.ui_response(&cmd);
         }
         if matches!(cmd["type"].as_str(), Some("prompt" | "steer" | "follow_up")) {
-            if self.extension_commands.intercepts_input && cmd["message"].is_string() {
+            if self.extension_commands.intercepts_input() && cmd["message"].is_string() {
                 self.intercept_input(cmd);
                 return Ok(());
             }
@@ -2289,9 +2283,6 @@ pub fn run(args: Args, mut agent: Agent) -> Result<(), Error> {
         idle_history_recorded: false,
         pending_compact: None,
         pending_prompt: None,
-        user_bash_hook: false,
-        before_switch_hook: false,
-        before_fork_hook: false,
         pending_switches: VecDeque::new(),
         navigating: false,
         navigation_reply: None,

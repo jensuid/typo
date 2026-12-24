@@ -436,7 +436,10 @@ Use `read-only` or `ask` mode when these matter.
 
 ## Keybindings (`keybindings.json`)
 
-Override any editor or selector shortcut in `~/.typo/agent/keybindings.json` (apply live with `/reload`):
+Override shortcuts for the actions defined in each mode (editor, panel,
+selectors, fullscreen) in `~/.typo/agent/keybindings.json` (apply live with
+`/reload`). Editor history has no default key in this port, so the example
+below binds `alt+p` / `alt+n` as new bindings rather than replacing defaults:
 
 ```json
 {

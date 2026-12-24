@@ -103,7 +103,7 @@ reports the same four frames.
 Native Rust evidence is unchanged and was re-checked: `bash-updates`,
 `bash-throttle`, `bash-truncation` and `bash-byte-truncation` in
 [parallel-tool-comparison.py](../tests/reference/parallel-tool-comparison.py)
-match official Pi on three consecutive runs, `cargo test --bin pi-port shell`
+match official Pi on three consecutive runs, `cargo test --bin typo shell`
 passes 32 tests (plus 24 for `output` and six for `update`), and
 [extension-api-surface.py](../tests/reference/extension-api-surface.py) reports
 262 checks passing with no mismatch and its two known gaps.

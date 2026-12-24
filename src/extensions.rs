@@ -13,7 +13,7 @@ use std::{
     path::{Path, PathBuf},
     process::{Child, ChildStdin, Stdio},
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, RwLock,
         atomic::{AtomicU64, Ordering},
         mpsc::{self, RecvTimeoutError, Sender, SyncSender},
     },
@@ -803,10 +803,13 @@ fn write_message(writer: &Mutex<BufWriter<ChildStdin>>, message: &Value) -> Resu
     Ok(())
 }
 
+pub(crate) type EventGate = Arc<RwLock<HashSet<String>>>;
+
 pub(crate) struct Host {
     child: Mutex<Child>,
     input: Arc<Mutex<BufWriter<ChildStdin>>>,
     routes: Routes,
+    events: EventGate,
     sequence: AtomicU64,
     input_listeners: Arc<std::sync::atomic::AtomicBool>,
     widget_layout: Arc<Mutex<(u64, Value)>>,
@@ -840,6 +843,17 @@ impl Host {
     pub(crate) fn has_input_listeners(&self) -> bool {
         self.input_listeners
             .load(std::sync::atomic::Ordering::Acquire)
+    }
+    pub(crate) fn set_events(&self, events: impl IntoIterator<Item = String>) {
+        let mut current = self.events.write().unwrap();
+        current.clear();
+        current.extend(events);
+    }
+    pub(crate) fn event_gate(&self) -> EventGate {
+        Arc::clone(&self.events)
+    }
+    pub(crate) fn listens(&self, event: &str) -> bool {
+        self.events.read().unwrap().contains(event)
     }
     #[cfg(any(unix, windows))]
     pub(crate) fn terminal_input(&self, data: &str) -> Result<String, Error> {
@@ -960,6 +974,8 @@ eval(source.toString('utf8'));"#,
         let display_updates = Arc::clone(&transcript_display);
         let input_listeners = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let input_updates = Arc::clone(&input_listeners);
+        let events: EventGate = Arc::new(RwLock::new(HashSet::new()));
+        let event_updates = Arc::clone(&events);
         let faux = Arc::new(crate::faux::HostBridge::default());
         let faux_reader = Arc::clone(&faux);
         let faux_writer = Arc::clone(&input);
@@ -976,6 +992,17 @@ eval(source.toString('utf8'));"#,
                 }
                 if let Some(n) = frame["terminalInputListeners"].as_u64() {
                     input_updates.store(n > 0, std::sync::atomic::Ordering::Release);
+                    continue;
+                }
+                if frame["subscribedEvents"].is_array() {
+                    let mut current = event_updates.write().unwrap();
+                    current.clear();
+                    current.extend(
+                        frame["subscribedEvents"]
+                            .members()
+                            .filter_map(Value::as_str)
+                            .map(str::to_owned),
+                    );
                     continue;
                 }
                 if let Some(expanded) = frame["toolsExpanded"].as_bool() {
@@ -1184,6 +1211,7 @@ eval(source.toString('utf8'));"#,
             child: Mutex::new(child),
             input,
             routes,
+            events,
             sequence: AtomicU64::new(1),
             widget_layout,
             active_theme,
@@ -2083,7 +2111,6 @@ pub struct Commands {
     pub(crate) llama_command: Option<String>,
     #[cfg(any(unix, windows))]
     pub shortcuts: Vec<Value>,
-    pub intercepts_input: bool,
     renderers: HashSet<String>,
     message_renderers: HashSet<String>,
     entry_renderers: HashSet<String>,
@@ -2121,6 +2148,9 @@ impl MarkdownTransformer {
 }
 
 impl Commands {
+    pub fn intercepts_input(&self) -> bool {
+        self.host.as_ref().is_some_and(|host| host.listens("input"))
+    }
     pub(crate) fn set_terminal_capabilities(&self, capabilities: Value) -> Result<(), Error> {
         if let Some(host) = &self.host {
             host.terminal_capabilities(capabilities)?;
@@ -2545,7 +2575,7 @@ impl Commands {
 /// The transcript stays fixed throughout a provider request. Send it once even
 /// when the provider produces hundreds of streaming events.
 pub struct ProviderObserver<'a> {
-    events: &'a HashSet<String>,
+    events: &'a EventGate,
     context: Option<Arc<RetainedContext>>,
     #[cfg(test)]
     captured: Option<Arc<Mutex<Vec<Value>>>>,
@@ -2557,7 +2587,7 @@ pub(crate) struct RetainedContext {
 impl<'a> ProviderObserver<'a> {
     #[cfg(test)]
     pub(crate) fn for_capture(
-        events: &'a HashSet<String>,
+        events: &'a EventGate,
         captured: Arc<Mutex<Vec<Value>>>,
     ) -> Self {
         Self {
@@ -2567,7 +2597,7 @@ impl<'a> ProviderObserver<'a> {
         }
     }
     pub fn listens(&self, kind: &str) -> bool {
-        self.events.contains(kind)
+        self.events.read().unwrap().contains(kind)
     }
     pub fn dispatch(&self, event: &Value, sink: &crate::events::Events) -> Result<Value, Error> {
         #[cfg(test)]
@@ -2661,7 +2691,7 @@ pub struct Extensions {
     pub prompt_order: Vec<String>,
     pub registered: HashSet<String>,
     loadout_hooks: HashSet<String>,
-    events: HashSet<String>,
+    events: EventGate,
 }
 
 fn take_sequential_mode(function: &mut Value) -> bool {
@@ -2788,6 +2818,12 @@ impl Extensions {
                 .into();
         }
         let mut all = host.request(request, &Cancellation::default(), |_| Ok(()))?;
+        host.set_events(
+            all["events"]
+                .members()
+                .filter_map(Value::as_str)
+                .map(str::to_owned),
+        );
         all["warnings"] = crate::package_resources::extension_warnings(resources).into();
         if !source_errors.is_empty() {
             if !all["errors"].is_array() {
@@ -3030,6 +3066,7 @@ impl Extensions {
                 script_functions.push(function);
             }
         }
+        let events = host.event_gate();
         Ok(Self {
             commands: Commands {
                 settings,
@@ -3049,7 +3086,6 @@ impl Extensions {
                     .members()
                     .filter_map(|v| v.as_str().map(str::to_owned))
                     .collect(),
-                intercepts_input: all["events"].members().any(|name| name == "input"),
                 #[cfg(any(unix, windows))]
                 shortcuts: all["shortcuts"].members().cloned().collect(),
                 entries: all["commands"].members().cloned().collect(),
@@ -3062,11 +3098,7 @@ impl Extensions {
             prompt_order,
             registered,
             loadout_hooks,
-            events: all["events"]
-                .members()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect(),
+            events,
         })
     }
     pub(crate) fn builtin_info(function: &Value, source: &str, exposure: &str) -> Value {
@@ -3168,7 +3200,7 @@ impl Extensions {
     }
 
     pub fn listens(&self, event: &str) -> bool {
-        self.events.contains(event)
+        self.events.read().unwrap().contains(event)
     }
     pub fn emit(
         &self,

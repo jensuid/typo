@@ -7,18 +7,23 @@ modes.
 ## Ownership and refresh
 
 - `src/footer.rs` snapshots the footer data from `Agent`: cwd/home, git branch,
-  session name, cumulative usage/cost, latest cache-hit rate, context usage,
-  selected and routed models, provider count, subscription status, and
-  auto-compaction.
+  session name, cumulative usage/cost (including Timp USDC and
+  `cost unknown`), latest cache-hit rate, context usage, selected and routed
+  models, provider count, subscription status, FreePi credit status,
+  permission mode, service tier, freehand mode, active agent name, subagents,
+  Secret Shield state, and auto-compaction.
 - `Editor` rebuilds its widget rows from that snapshot before each read and
   after editor commands. By default, Typo aligns the built-in footer horizontally
   with `editorPaddingX` (default `1`, matching `outputPad: 1`) via
   `Footer::render_padded` and adds `fullscreenBottomMargin` (default `1`,
   configurable `0..=2` in `/settings`) blank breathing row(s) below the footer
   in fullscreen mode. Setting `editorPaddingX: 0` and `fullscreenBottomMargin: 0`
-  restores flush edge-to-edge layout. Inside a Git checkout it checks `.git/HEAD` up to once
-  per second while idle. Outside a checkout the footer can wait for keyboard input.
-  Available providers are counted when the session, scope or credentials change.
+  restores flush edge-to-edge layout. `Footer::watches_branch` keeps the footer
+  live when the snapshot is live, has a custom status line, or is inside a Git
+  checkout; inside a checkout it checks `.git/HEAD` up to once per second while
+  idle, and outside a checkout a live footer still refreshes on the same idle
+  timer. Available providers are counted when the session, scope or credentials
+  change.
 - `Widgets::new` inserts the built-in footer ahead of extension statuses. An
   extension footer replaces the whole footer line group, including statuses,
   matching Pi's `FooterComponent` replacement semantics. An empty custom footer
@@ -34,11 +39,14 @@ modes.
   rate is the latest assistant `cacheRead / (input + cacheRead + cacheWrite)`.
 - Context is `(input + output + cacheRead + cacheWrite) / contextWindow` on the
   active branch. Unknown post-compaction usage renders `?/<window>`.
-- Stats line: `↑in ↓out Rcache Wcache CHrate $cost` (or `(sub)`), then the
-  context percentage, then ` (auto)` when auto-compaction is enabled. Warning
-  is above 70%, error above 90%.
-- Right side: model id, ` • <thinking>` for reasoning models, and
-  ` → <physical model> • <level>` when a virtual model routed elsewhere.
+- Stats line: `↑in ↓out Rcache Wcache CHrate $cost` (or `(sub)` / Timp
+  `USDC` / `cost unknown`), then the context percentage, then ` (auto)` when
+  auto-compaction is enabled. Warning is above 70%, error above 90%.
+- Left prefixes/badges include the non-default permission mode, FreePi credit
+  meter, shell/subagent row, Secret Shield badge when enabled, and service
+  tier. Right side: model id, ` • <thinking>` for reasoning models,
+  ` → <physical model> • <level>` when a virtual model routed elsewhere,
+  ` • freehand`, and ` • agent:<name>` for an active custom agent.
   The provider prefix `(provider)` appears only when more than one provider is
   available and the full line still fits.
 - Width handling ports `truncateToWidth`: ANSI/OSC 8 aware, grapheme-width
@@ -50,9 +58,9 @@ modes.
 ## Verification
 
 ```sh
-cargo test --locked --bin pi-port footer::tests
-python3 tests/fixtures/widgets.py /path/to/pi-port
-python3 tests/reference/footer-parity.py /path/to/official/pi /path/to/pi-port
+cargo test --locked --bin typo footer::tests
+python3 tests/fixtures/widgets.py /path/to/typo
+python3 tests/reference/footer-parity.py /path/to/official/pi /path/to/typo
 ```
 
 `tests/reference/footer-parity.py` is a TRUE-PTY differential against official

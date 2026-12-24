@@ -21,7 +21,7 @@ grep -rn "AssistantMessageFrame\|reduceAssistantMessageFrames" \
 No provider, agent loop, session store or TUI code consumes frames. Terminal
 settlement (`done`/`error` events) is deliberately excluded from frames and is
 persisted separately, so the native runtime does not need a frame encoder or a
-frame reducer today. pi-port therefore exposes the upstream helpers as public
+frame reducer today. Typo therefore exposes the upstream helpers as public
 JS but keeps them out of the Rust event queue: `src/events.rs` has no encoder
 and never re-reduces historical frames when it flushes.
 
@@ -75,10 +75,10 @@ bounded, then records the measurements in the report.
 
 ```sh
 CARGO_TARGET_DIR=/Users/dennison/develop/pi-morph-queue-AUo9Ig/target \
-  cargo build --bin pi-port
+  cargo build --bin typo
 python3 tests/reference/assistant-message-frames-public-suite.py \
   --pi /tmp/pi-v100-darwin-reference/pi/pi \
-  --rust /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/pi-port \
+  --rust /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/typo \
   --upstream /tmp/pi-v100-tag-current \
   --audit
 ```
@@ -100,12 +100,12 @@ The report is written to `tests/reference/upstream-suites/S1447781930.json`;
 - **`parseStreamingJson` is still not public.** Upstream's index also exports
   `parseStreamingJson`, `repairJson` and `parseJsonWithRepair` from
   `json-parse.ts`. The vendored bundle contains the first one as a dependency
-  but does not re-export it; pi-port's public `@earendil-works/pi-ai` surface
+  but does not re-export it; Typo's public `@earendil-works/pi-ai` surface
   has no JSON-parse helpers. This assignment did not widen that surface.
 - **Types are not exposed.** The public surface is JavaScript; the
   `AssistantMessageFrame` union and other TS types are not available to
-  extensions, matching the rest of pi-port's JS-only SDK modules.
+  extensions, matching the rest of Typo's JS-only SDK modules.
 - **No downstream frame consumer to test.** Because upstream consumes frames
-  nowhere, there is no pi-port session-projection or persistence path that
+  nowhere, there is no Typo session-projection or persistence path that
   reads them. The Rust queue's behaviour is unchanged from the base commit, and
   no native frame test is claimed.

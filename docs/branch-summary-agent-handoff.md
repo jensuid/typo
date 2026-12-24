@@ -4,7 +4,7 @@ Own the five upstream cases in `packages/coding-agent/test/branch-summarization.
 
 ## Start here
 
-Work in a fresh checkout or a separate Git worktree of [dennisonbertram/pi-port](https://github.com/dennisonbertram/pi-port). This base includes the interactive fixes used for current dogfood testing. From an existing clone:
+Work in a fresh checkout or a separate Git worktree of [TheFreeIntelligenceCompany/typo](https://github.com/TheFreeIntelligenceCompany/typo). This base includes the interactive fixes used for current dogfood testing. From an existing clone:
 
 ```sh
 git fetch origin main
@@ -16,12 +16,12 @@ On the coordinator's Mac, these are the full paths:
 
 | File | Absolute path |
 | --- | --- |
-| This assignment | `/Users/dennison/develop/pi-port/docs/branch-summary-agent-handoff.md` |
+| This assignment | `/Users/dennison/develop/typo/docs/branch-summary-agent-handoff.md` |
 | Upstream summary-generation tests | `/tmp/pi-v100-tag-current/packages/coding-agent/test/branch-summarization.test.ts` |
 | Upstream extension-summary test | `/tmp/pi-v100-tag-current/packages/coding-agent/test/branch-summary-extensions.test.ts` |
-| Existing Rust terminal fixture | `/Users/dennison/develop/pi-port/tests/fixtures/tree_summary_errors.py` |
+| Existing Rust terminal fixture | `/Users/dennison/develop/typo/tests/fixtures/tree_summary_errors.py` |
 | Official Pi 1.0.0 executable | `/tmp/pi-v100-darwin-reference/pi/pi` |
-| Tested Rust executable | `/Users/dennison/develop/pi-port/target/dogfood/37f60d1/pi-port` |
+| Tested Rust executable | `/Users/dennison/develop/typo/target/dogfood/37f60d1/typo` |
 
 On another host, build the Rust checkout with `cargo build --locked` and use the official [Pi v1.0.0 release and source](https://github.com/earendil-works/pi/releases/tag/v1.0.0). Use a temporary agent directory and a local fixture provider. These cases need no account or API key.
 

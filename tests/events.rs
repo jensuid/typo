@@ -10778,3 +10778,44 @@ printf 'data: [DONE]\n\n'
         assert_eq!(last["stopReason"], if complete { "stop" } else { "length" });
     }
 }
+
+#[test]
+fn extension_hooks_registered_dynamically_are_dispatched() {
+    let fixture = Fixture::new(
+        "dynamic-event-gate",
+        r#"#!/bin/sh
+printf 'data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\n'
+printf 'data: [DONE]\n\n'
+"#,
+    );
+    fixture.enable_node();
+    fs::write(
+        fixture.0.join("dynamic.ts"),
+        r#"
+import {appendFileSync} from "node:fs";
+export default pi => {
+    pi.on("session_start", () => {
+        pi.on("message_end", ({message}) => {
+            appendFileSync("dynamic-events", message.role + "\n");
+        });
+    });
+};
+"#,
+    )
+    .unwrap();
+    let output = fixture
+        .command()
+        .args(["-e", "dynamic.ts"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let events = fs::read_to_string(fixture.0.join("dynamic-events")).unwrap();
+    assert!(
+        events.lines().any(|line| line == "assistant"),
+        "{events}"
+    );
+}

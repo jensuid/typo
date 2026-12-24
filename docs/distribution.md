@@ -9,7 +9,7 @@ verification. Start revision: `74acea4a22954981a0ab93d840508980b963b27d`.
 The `/changelog` command reads `CHANGELOG.md` from the same package directory
 as the bundled docs. A standalone binary without release notes displays
 “No changelog entries found.” The archive ships the Rust project's own
-release notes as `CHANGELOG.pi-port.md`.
+release notes as `CHANGELOG.typo.md`.
 
 On interactive startup the compatibility marker in `lastChangelogVersion`
 tracks the pinned Pi release (1.0.0). The Rust binary and archive retain
@@ -49,11 +49,11 @@ Managed binaries shipped before tag-aware updates, including `v0.1.4`, cannot re
 Staged layout (the layout `src/package_docs.rs` discovers, `bin/` form):
 
 ```
-pi-port-<version>-<target>/
-  bin/pi-port[.exe]      README.md (Pi 1.0.0)   docs/ (Pi 1.0.0, whole)
+typo-<version>-<target>/
+  bin/typo[.exe]      README.md (Pi 1.0.0)   docs/ (Pi 1.0.0, whole)
   examples/ (Pi 1.0.0, whole)                   LICENSE (this project)
   LICENSE.pi (Pi 1.0.0 MIT)                     NOTICE
-  README.pi-port.md (this project)              CHANGELOG.pi-port.md
+  README.typo.md (this project)              CHANGELOG.typo.md
   CHANGELOG.md (Pi 1.0.0 release notes)
 ```
 
@@ -66,17 +66,17 @@ same binary and payload yields the same SHA-256.
 
 ```sh
 cargo build --locked --release
-python3 scripts/package_distribution.py --binary target/release/pi-port \
+python3 scripts/package_distribution.py --binary target/release/typo \
   --target aarch64-apple-darwin \
   --pinned-coding-agent /tmp/pi-v100-tag-current/packages/coding-agent \
   --pinned-root /tmp/pi-v100-tag-current --out-dir dist \
   --source-revision "$(git rev-parse HEAD)"
-python3 scripts/verify_installed.py dist/pi-port-*-aarch64-apple-darwin.tar.gz \
-  --reference /tmp/pi-v100-darwin-reference/pi/pi --expected-version 0.1.0
+python3 scripts/verify_installed.py dist/typo-*-aarch64-apple-darwin.tar.gz \
+  --reference /tmp/pi-v100-darwin-reference/pi/pi --expected-version 0.1.26
 python3 tests/reference/package-docs.py /tmp/pi-v100-darwin-reference/pi/pi \
-  dist/pi-port-*-aarch64-apple-darwin/bin/pi-port
+  dist/typo-*-aarch64-apple-darwin/bin/typo
 python3 benchmarks/verify_release.py /tmp/pi-v100-darwin-reference/pi/pi \
-  target/release/pi-port --candidate-revision "$(git rev-parse HEAD)" --strict
+  target/release/typo --candidate-revision "$(git rev-parse HEAD)" --strict
 python3 -m unittest scripts.test_package_distribution benchmarks.test_verify_release
 ```
 
@@ -92,22 +92,22 @@ same staged package.
 
 ## Intentional observable differences (owner review)
 
-1. **Version string.** Installed `pi-port --version` prints the crate
-   version `0.1.0`; Pi 1.0.0 prints `1.0.0`. Project versioning, not a
+1. **Version string.** Installed `typo --version` prints the crate
+   version `0.1.26`; Pi 1.0.0 prints `1.0.0`. Project versioning, not a
    parity claim — confirm intended before any "exact parity" release claim.
-2. **Help text.** `pi-port --help` is this project's own text
-   (`src/help.txt`, headed "pi-port — Rust coding assistant by
-   dennisonbertram, based on Pi 1.0"); Pi's help is headed "pi - AI coding
+2. **Help text.** `typo --help` is this project's own text
+   (`src/help.txt`, headed "typo — Fast, standalone Rust coding-agent harness by
+   dennisonbertram"); Pi's help is headed "pi - AI coding
    assistant…". Command/flag surface is compatibility-tested elsewhere.
 3. **Product name in prompt.** The system prompt says "operating inside
-   pi-port," where Pi says "pi," (5 chars). Prompt comparisons normalize
+   Typo," where Pi says "pi," (5 chars). Prompt comparisons normalize
    only this and the install path; raw token counts differ by that alone.
 4. **Standalone paths.** Both executables name the README, docs and examples
    beside the binary when it is copied alone. The release archive supplies
    those files. Set `PI_PACKAGE_DIR` to use another installation.
 5. **Upstream README placement.** The archive's `README.md` is Pi 1.0.0's
    (the prompt-advertised path); this project's README ships as
-   `README.pi-port.md`. Ownership is stated in `NOTICE`.
+   `README.typo.md`. Ownership is stated in `NOTICE`.
 6. **Windows run 46045179417 was cancelled** before completion; native
    Windows artifact evidence therefore comes from the next coordinator-run
    `distribution.yml` / `platform-matrix.yml` dispatch, not this branch.
@@ -127,7 +127,7 @@ were not inspected for this cause.
 ## Historical results before the standalone path change
 
 - Native macOS arm64 (this host, M1 Pro): release binary built from this
-  branch, packaged as `pi-port-0.1.0-aarch64-apple-darwin.tar.gz`
+  branch, packaged as `typo-0.1.0-aarch64-apple-darwin.tar.gz`
   (194 files, 14,134,943 bytes). Re-packaging the same binary and pinned
   payload reproduces the identical archive SHA-256 (recorded in
   `dist/*.manifest.json` at build time; `dist/` is not committed).
@@ -136,7 +136,7 @@ were not inspected for this cause.
   advertised path, login help, standalone fallback, docs section equal to
   Pi, normalized prompt tokens 656 = 656 (raw installed: 736 at the temp
   install path; path length accounts for the difference).
-- `tests/reference/package-docs.py …/pi dist/…/bin/pi-port`: all layouts
+- `tests/reference/package-docs.py …/pi dist/…/bin/typo`: all layouts
   match (override 654 = 654 normalized; standalone 419 online fallback).
 - `benchmarks/verify_release.py … --candidate-revision <HEAD>`: PASS with
   the single `--version` warning listed above. Candidate Mach-O arm64,
