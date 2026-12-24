@@ -4,10 +4,10 @@
 //   node tests/reference/run-tools-suite.mjs \
 //     --upstream /path/to/pinned/pi \
 //     --suite /path/to/pinned/pi/packages/coding-agent/test/tools.test.ts \
-//     --rust-tests /path/to/pi-port-test-binary \
+//     --rust-tests /path/to/typo-test-binary \
 //     --report tests/reference/upstream-suites/S13eeb01daf.json
 //
-// The coordinator supplies --rust-tests from `cargo test --no-run --bin pi-port`
+// The coordinator supplies --rust-tests from `cargo test --no-run --bin typo`
 // and substitutes {upstream}, {suite} and {rust_tests} in the report argv.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";

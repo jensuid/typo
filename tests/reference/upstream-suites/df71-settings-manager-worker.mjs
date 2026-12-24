@@ -1,4 +1,4 @@
-// Owns the real pi-port child process and serves synchronous SettingsManager
+// Owns the real typo child process and serves synchronous SettingsManager
 // calls from the Vitest main thread over SharedArrayBuffer/Atomics.
 import {spawn} from "node:child_process";
 import {existsSync, readFileSync, renameSync, writeFileSync} from "node:fs";
@@ -45,7 +45,7 @@ const waitForResponse = async (id) => {
 				// Rename may still be in progress on some filesystems.
 			}
 		}
-		if (exited) throw new Error(`pi-port exited before request ${id}: ${stderr.slice(-2000)}`);
+		if (exited) throw new Error(`typo exited before request ${id}: ${stderr.slice(-2000)}`);
 		await sleep(10);
 	}
 	throw new Error(`Timed out waiting for SettingsManager request ${id}: ${stderr.slice(-2000)}`);

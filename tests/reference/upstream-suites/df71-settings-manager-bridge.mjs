@@ -1,5 +1,5 @@
 // Extension-host bridge for the original SettingsManager suite.
-// Every operation runs in the real pi-port extension process using the
+// Every operation runs in the real typo extension process using the
 // SettingsManager exported from the @earendil-works/pi-coding-agent module.
 import fs from "node:fs";
 import path from "node:path";

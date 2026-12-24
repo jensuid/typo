@@ -40,7 +40,7 @@ function run(args: string[]): Promise<void> {
 			const emit = (text: string, sink: (line: string) => void) => {
 				const lines = text.replaceAll("\r\n", "\n").split("\n");
 				if (lines.at(-1) === "") lines.pop();
-				for (const line of lines) sink(line.replace(/\b(?:pi-port|typo)\b/gi, "pi"));
+				for (const line of lines) sink(line.replace(/\btypo\b/gi, "pi"));
 			};
 			record({ args, code, stdout: out.slice(0, 4000), stderr: err.slice(0, 4000) });
 			emit(out, (line) => console.log(line));

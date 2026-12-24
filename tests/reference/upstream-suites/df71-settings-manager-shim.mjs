@@ -1,4 +1,4 @@
-// Synchronous proxy to the SettingsManager exported by the real pi-port host.
+// Synchronous proxy to the SettingsManager exported by the real typo host.
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {Worker} from "node:worker_threads";
