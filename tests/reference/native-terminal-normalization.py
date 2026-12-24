@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PTY differential for terminal-boundary normalization (Pi 1.0.0 vs pi-port).
+"""PTY differential for terminal-boundary normalization (Pi 1.0.0 vs typo).
 
 Usage: python3 tests/reference/native-terminal-normalization.py PI RUST
 

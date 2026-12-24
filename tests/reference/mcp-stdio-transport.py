@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare MCP stdio lifecycle behavior between Pi and pi-port.
+"""Compare MCP stdio lifecycle behavior between Pi and typo.
 
 Usage: python3 tests/reference/mcp-stdio-transport.py PI_BINARY RUST_BINARY [MODE...]
 

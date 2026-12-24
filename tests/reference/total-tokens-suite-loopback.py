@@ -19,7 +19,7 @@ here (that requires a live run).
 Usage:
   python3 tests/reference/total-tokens-suite-loopback.py \
     --upstream /path/to/built/pinned/pi \
-    --pi /path/to/pi --rust target/debug/pi-port \
+    --pi /path/to/pi --rust target/debug/typo \
     --suite packages/ai/test/total-tokens.test.ts
 
 Set --write-report to (re)generate tests/reference/upstream-suites/S9300104eb2.json.

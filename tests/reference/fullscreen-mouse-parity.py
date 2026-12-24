@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic PTY differential for fullscreen mouse reports.
 
-Usage: python3 tests/reference/fullscreen-mouse-parity.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/fullscreen-mouse-parity.py /path/to/pi /path/to/typo
 
 Compares Pi 1.0.0 with the Rust port on the two user-visible mouse controls of
 the fullscreen transcript:

@@ -1168,7 +1168,7 @@ SCENARIOS = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--official", required=True, type=pathlib.Path)
-    parser.add_argument("--rust", type=pathlib.Path, default=pathlib.Path("target/debug/pi-port"))
+    parser.add_argument("--rust", type=pathlib.Path, default=pathlib.Path("target/debug/typo"))
     parser.add_argument("--only", action="append", choices=sorted(SCENARIOS))
     parser.add_argument("--json", help="write the machine-readable run result here")
     args = parser.parse_args()

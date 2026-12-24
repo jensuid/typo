@@ -15,7 +15,7 @@ Usage:
   python3 tests/reference/tui-editor-sdk.py \
     --upstream /tmp/pi-v100-tag-current \
     --pi /tmp/pi-v100-darwin-reference/pi/pi \
-    --rust target/debug/pi-port [--write-report]
+    --rust target/debug/typo [--write-report]
 """
 from __future__ import annotations
 
@@ -235,7 +235,7 @@ DEPENDENCIES = {
     "wrap": "vendor/pi-tui/editor.mjs::wordWrapLine",
     "render": "vendor/pi-tui/editor.mjs::Editor.render + vendor/pi-tui/text.mjs::visibleWidth/sliceByColumn",
     "key-decoding": "vendor/pi-tui/keys.mjs::matchesKey/decodePrintableKey/decodeKittyPrintable",
-    "keybindings": "src/extensions/render-components.mjs::getKeybindings via globalThis[Symbol.for('pi-port.select-keybindings')]",
+    "keybindings": "src/extensions/render-components.mjs::getKeybindings via globalThis[Symbol.for('typo.select-keybindings')]",
     "kill-ring": "src/extensions/render-components.mjs::KillRing",
     "undo": "src/extensions/render-components.mjs::UndoStack",
     "word-navigation": "src/extensions/render-components.mjs::findWordBackward/findWordForward",

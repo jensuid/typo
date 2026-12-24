@@ -4,7 +4,7 @@
 Usage:
   python3 tests/reference/settings-notices-parity.py \
       --pi /tmp/pi-v100-darwin-reference/pi/pi \
-      --port /tmp/df18-pi-port
+      --port /tmp/df18-typo
 
 The shared Cargo target directory can be overwritten by another worktree while
 it is building, so copy the freshly linked DF18 binary before running this
@@ -522,7 +522,7 @@ def main():
         default=str(
             Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[2] / "target"))
             / "debug"
-            / "pi-port"
+            / "typo"
         ),
     )
     args = parser.parse_args()

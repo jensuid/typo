@@ -9,7 +9,7 @@ runtime checks deterministic and needs no credentials.
 
 Usage:
   python3 tests/reference/settings-thinking-parity.py \
-      --port "$CARGO_TARGET_DIR/debug/pi-port" \
+      --port "$CARGO_TARGET_DIR/debug/typo" \
       --pi /tmp/pi-v100-darwin-reference/pi/pi
 """
 import argparse

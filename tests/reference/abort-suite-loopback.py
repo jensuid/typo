@@ -12,7 +12,7 @@ pass the exact upstream assertions and both send the expected request shape.
 Usage:
   python3 tests/reference/abort-suite-loopback.py \
     --upstream /path/to/built/pinned/pi \
-    --pi /path/to/pi --rust target/debug/pi-port \
+    --pi /path/to/pi --rust target/debug/typo \
     --suite packages/ai/test/abort.test.ts --write-report
 
 The loopback covers OpenAI Chat, Mistral Conversations, Anthropic Messages,

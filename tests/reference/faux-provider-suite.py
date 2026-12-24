@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replay the pinned `packages/ai/test/faux-provider.test.ts` through both real extension hosts.
 
-The official Pi 1.0.0 executable and the Rust `pi-port` executable each load the
+The official Pi 1.0.0 executable and the Rust `typo` executable each load the
 same unmodified suite body as an extension. The harness supplies Vitest's real
 matcher and imports the suite's public entry points from
 `@earendil-works/pi-ai/compat`, which resolves through each host's real module
@@ -281,7 +281,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", required=True, type=Path, help="built pinned Pi checkout")
     parser.add_argument("--pi", required=True, type=Path, help="official Pi 1.0.0 executable")
-    parser.add_argument("--rust", required=True, type=Path, help="built Rust pi-port executable")
+    parser.add_argument("--rust", required=True, type=Path, help="built Rust typo executable")
     parser.add_argument("--report", type=Path, help="write the candidate case report here")
     parser.add_argument("--observations", type=Path, help="write raw per-host rows here")
     parser.add_argument("--timeout", type=int, default=300)

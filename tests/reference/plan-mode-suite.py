@@ -8,7 +8,7 @@ and test files byte-for-byte, changes exactly one line of the test (its
 extension in:
 
   * the official Pi 1.0.0 executable, and
-  * the Rust `pi-port` executable (whose `src/extensions/host.cjs` loads
+  * the Rust `typo` executable (whose `src/extensions/host.cjs` loads
     TypeScript extensions with Node).
 
 No Rust plan-mode implementation is involved. `src/plan_mode.rs` is not built,
@@ -1192,7 +1192,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", required=True, type=Path, help="pinned Pi 1.0.0 checkout")
     parser.add_argument("--pi", required=True, type=Path, help="official Pi 1.0.0 executable")
-    parser.add_argument("--rust", required=True, type=Path, help="Rust pi-port executable")
+    parser.add_argument("--rust", required=True, type=Path, help="Rust typo executable")
     parser.add_argument("--report", type=Path, help="write the evidence report here")
     parser.add_argument("--work", type=Path, help="keep the isolated work tree here")
     parser.add_argument("--keep", action="store_true", help="keep the work tree after the run")

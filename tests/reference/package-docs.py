@@ -9,7 +9,7 @@ stopped as soon as the system message is on disk. Cases:
 
 - override: PI_PACKAGE_DIR points both binaries at the same staged
   package. Docs sections and login help must match exactly, and the full
-  prompt must match after normalizing only the product name (pi-port/pi).
+  prompt must match after normalizing only the product name (typo/pi).
 - colocated: the Rust binary sits beside README/docs/examples (Pi's Bun
   layout). The reference is checked in its own installed location.
 - bin: the Rust binary sits under bin/ of the package root.
@@ -137,7 +137,7 @@ def normalize(text, package_dir):
     """Fold install path and product name so matched layouts compare equal."""
     for variant in {str(package_dir), os.path.realpath(package_dir)}:
         text = text.replace(variant, "$PKG")
-    return text.replace("operating inside pi-port,", "operating inside pi,")
+    return text.replace("Typo", "pi").replace("typo", "pi")
 
 
 def report(label, text, normalized):

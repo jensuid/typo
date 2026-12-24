@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Loopback differential: Pi 1.0.0 vs Rust port on direct-provider wire shapes.
 
-Usage: python3 direct-provider-loopback.py /path/to/pi /path/to/pi-port
+Usage: python3 direct-provider-loopback.py /path/to/pi /path/to/typo
 Serves deterministic responses for all ten advertised chat APIs on
 127.0.0.1 (SSE for nine; binary Amazon Event Stream frames for
 bedrock-converse-stream), runs streaming + read-tool + resume scenarios

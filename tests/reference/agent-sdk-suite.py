@@ -182,7 +182,7 @@ def main():
     parser.add_argument("--upstream", required=True, type=Path, help="built pinned Pi checkout")
     parser.add_argument("--suite", default=SUITE, help=f"{SUITE} inside the upstream checkout")
     parser.add_argument("--pi", required=True, type=Path, help="official Pi 1.0.0 executable")
-    parser.add_argument("--rust", required=True, type=Path, help="built Rust pi-port executable")
+    parser.add_argument("--rust", required=True, type=Path, help="built Rust typo executable")
     parser.add_argument("--report", type=Path, help="write the candidate case report here")
     parser.add_argument("--observations", type=Path, help="write raw per-host rows here")
     parser.add_argument("--timeout", type=int, default=180)

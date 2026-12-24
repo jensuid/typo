@@ -58,7 +58,7 @@ Credits are deliberately conservative:
 Usage (canonical `run-reviewed-suites.py --candidate` form):
     python3 tests/reference/upstream-suites/keys-suite.py \
         --upstream <pinned-checkout> --pi <official-pi> \
-        --rust <pi-port> --rust-tests <pi-port-test-binary> \
+        --rust <typo> --rust-tests <typo-test-binary> \
         --check tests/reference/upstream-suites/S01758e1bda.json
 
 Without --check the report is written; --output redirects it.  --keep keeps
@@ -509,7 +509,7 @@ def rust_matrix(work: Path, fixture: dict, key: str, rust_tests: Path | None) ->
             "cargo",
             "test",
             "--bin",
-            "pi-port",
+            "typo",
             "--",
             "--ignored",
             "upstream_keys_cases::upstream_keys_cases",
@@ -1155,7 +1155,7 @@ def evaluate(
         ],
         "command": "python3 tests/reference/upstream-suites/keys-suite.py "
         "--upstream <built-pinned-checkout> --pi <official-pi> "
-        "--rust <pi-port> --rust-tests <pi-port-test-binary> "
+        "--rust <typo> --rust-tests <typo-test-binary> "
         "--check tests/reference/upstream-suites/S01758e1bda.json",
         "cases": cases,
     }
@@ -1317,14 +1317,14 @@ def main() -> int:
     parser.add_argument(
         "--rust",
         type=Path,
-        default=Path(os.environ.get("PI_PORT_BIN", REPO / "target/debug/pi-port")),
-        help="pi-port executable used for public replay and the PTY fixture",
+        default=Path(os.environ.get("PI_PORT_BIN", REPO / "target/debug/typo")),
+        help="typo executable used for public replay and the PTY fixture",
     )
     parser.add_argument(
         "--rust-tests",
         type=Path,
         default=Path(os.environ["PI_RUST_TESTS"]) if os.environ.get("PI_RUST_TESTS") else None,
-        help="pinned pi-port test executable (the runner's {rust_tests})",
+        help="pinned typo test executable (the runner's {rust_tests})",
     )
     parser.add_argument(
         "--check",

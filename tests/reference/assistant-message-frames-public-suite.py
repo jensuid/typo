@@ -25,7 +25,7 @@ vendored pure helper rather than a hidden process bridge.
 Usage:
     python3 tests/reference/assistant-message-frames-public-suite.py \
         --pi /tmp/pi-v100-darwin-reference/pi/pi \
-        --rust /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/pi-port \
+        --rust /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/typo \
         --upstream /tmp/pi-v100-tag-current \
         --report-json tests/reference/upstream-suites/S1447781930.json
 """
@@ -304,7 +304,7 @@ def cost_rows(runs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pi", type=Path, help="official Pi 1.0.0 executable")
-    parser.add_argument("--rust", type=Path, default=Path("target/debug/pi-port"), help="Rust pi-port executable")
+    parser.add_argument("--rust", type=Path, default=Path("target/debug/typo"), help="Rust typo executable")
     parser.add_argument("--upstream", type=Path, default=Path("/tmp/pi-v100-tag-current"))
     parser.add_argument("--report-json", type=Path)
     parser.add_argument("--detail-json", type=Path, help="optional full run detail, including absolute paths and timings")

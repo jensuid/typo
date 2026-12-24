@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PTY differential for the built-in interactive footer: official Pi vs Rust.
 
-Usage: python3 tests/reference/footer-parity.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/footer-parity.py /path/to/pi /path/to/typo
 
 Runs both binaries against a deterministic local OpenAI-compatible mock and
 compares the footer rows (text and canonical SGR runs) in regular and

@@ -3,7 +3,7 @@
 
 Usage:
   python3 tests/reference/azure-openai-base-url.py --upstream /pinned/pi \\
-      --pi /path/to/official-pi --rust /path/to/pi-port [--report out.json]
+      --pi /path/to/official-pi --rust /path/to/typo [--report out.json]
 
 Owns packages/ai/test/azure-openai-base-url.test.ts. The pinned suite mocks the
 `openai` SDK and inspects the Azure client it constructs; this driver observes
@@ -715,7 +715,7 @@ def main():
     parser.add_argument("--upstream", required=True, type=Path,
                         help="pinned Pi checkout used by the official binary")
     parser.add_argument("--pi", required=True, type=Path, help="official Pi executable")
-    parser.add_argument("--rust", required=True, type=Path, help="pi-port executable")
+    parser.add_argument("--rust", required=True, type=Path, help="typo executable")
     parser.add_argument("--report", type=Path, help="write the suite report JSON here")
     args = parser.parse_args()
 

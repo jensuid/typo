@@ -25,7 +25,7 @@ What this script can and cannot prove:
 Usage:
   python3 tests/reference/image-tool-result-suite.py \
     --upstream /path/to/built/pinned/pi \
-    --pi /path/to/pi --rust target/debug/pi-port
+    --pi /path/to/pi --rust target/debug/typo
 
 Set --write-report to (re)generate tests/reference/upstream-suites/S8e9325989b.json.
 The default mode enforces the statuses already recorded in that report.

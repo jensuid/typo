@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic PTY differential: Pi 1.0.0 vs Rust port editor semantics.
 
-Usage: python3 tests/reference/tui-editor-parity.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/tui-editor-parity.py /path/to/pi /path/to/typo
 
 Why this exists: packages/tui/test/editor.test.ts (194 cases in the pinned
 tree) tests the TypeScript Editor class in-process. The observable equivalent

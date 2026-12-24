@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Config/resource precedence parity: Pi 1.0.0 vs Rust.
 
-Usage: python3 tests/reference/config-resource-precedence.py /path/to/pi target/debug/pi-port
+Usage: python3 tests/reference/config-resource-precedence.py /path/to/pi target/debug/typo
 
 No provider/network: each case runs `--mode rpc --no-session` and reads
 `get_commands`, whose skill/prompt entries carry description + sourceInfo

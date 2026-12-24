@@ -381,7 +381,7 @@ def main() -> int:
     parser.add_argument("--upstream", required=True, type=Path, help="built pinned Pi checkout")
     parser.add_argument("--suite", required=True, type=Path, help="pinned input.test.ts")
     parser.add_argument("--pi", required=True, type=Path, help="official Pi executable")
-    parser.add_argument("--rust", required=True, type=Path, help="Rust pi-port executable")
+    parser.add_argument("--rust", required=True, type=Path, help="Rust typo executable")
     parser.add_argument("--modes", default="regular,fullscreen", help="comma-separated --tui-mode values")
     parser.add_argument("--timeout", type=float, default=20.0, help="seconds per dialog/process wait")
     args = parser.parse_args()

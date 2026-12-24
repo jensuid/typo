@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resource-loader startup, reload, and built-in selection parity.
 
-Usage: python3 tests/reference/resource-loader-reload.py /path/to/pi target/debug/pi-port
+Usage: python3 tests/reference/resource-loader-reload.py /path/to/pi target/debug/typo
 
 No provider or network calls are made.  Each binary gets a private HOME/agent
 directory and starts in RPC mode with `--no-session --approve`.

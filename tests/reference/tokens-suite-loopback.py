@@ -30,7 +30,7 @@ Responses API to use Chat Completions.
 
 Usage:
   python3 tests/reference/tokens-suite-loopback.py \
-    --upstream /path/to/built/pinned/pi --pi /path/to/pi --rust target/debug/pi-port
+    --upstream /path/to/built/pinned/pi --pi /path/to/pi --rust target/debug/typo
 
 Set --write-report to (re)generate tests/reference/upstream-suites/Sb2a177f88c.json.
 Without it the recorded verdicts are re-checked and any change fails the run.

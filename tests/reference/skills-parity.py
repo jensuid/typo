@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Skills parity: Pi 1.0.0 vs Rust port.
 
-Usage: python3 tests/reference/skills-parity.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/skills-parity.py /path/to/pi /path/to/typo
 
 Runs isolated user/project/explicit skill trees in RPC and print modes. The
 RPC probe compares discovered commands and sourceInfo provenance. The print

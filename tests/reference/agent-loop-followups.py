@@ -3,7 +3,7 @@
 interception, hook errors (including original-prompt failures before, during
 and after the winning turn), and cancellation before/during inference.
 
-Usage: python3 tests/reference/agent-loop-followups.py /path/to/pi target/debug/pi-port
+Usage: python3 tests/reference/agent-loop-followups.py /path/to/pi target/debug/typo
 
 Each scenario runs against every binary and asserts identical observable
 results: provider request contents, hook invocation order, RPC IDs and

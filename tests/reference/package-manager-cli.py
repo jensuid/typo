@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DEFAULT_PI = os.environ.get("PI_REFERENCE_BIN", "/tmp/pi-v100-darwin-reference/pi/pi")
 DEFAULT_RUST = os.environ.get(
-    "PI_RUST_BIN", str(ROOT.parent / "target" / ROOT.name / "debug" / "pi-port")
+    "PI_RUST_BIN", str(ROOT.parent / "target" / ROOT.name / "debug" / "typo")
 )
 
 def free_port():
@@ -607,7 +607,7 @@ def run_one(binary, reg, git, httpgit):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pi", default=DEFAULT_PI, help="official Pi 1.0.0 binary")
-    ap.add_argument("--rust", default=DEFAULT_RUST, help="Rust pi-port binary")
+    ap.add_argument("--rust", default=DEFAULT_RUST, help="Rust typo binary")
     ap.add_argument("--json", default=None)
     args = ap.parse_args()
     packages = {

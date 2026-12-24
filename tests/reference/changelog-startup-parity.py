@@ -8,7 +8,7 @@ directory and a local-only loopback provider. All network use is mocked:
 
 Usage:
   python3 tests/reference/changelog-startup-parity.py \
-      --port "$CARGO_TARGET_DIR/debug/pi-port" \
+      --port "$CARGO_TARGET_DIR/debug/typo" \
       --pi /tmp/pi-v100-darwin-reference/pi/pi
 """
 import argparse
@@ -29,7 +29,6 @@ from pty_cells import Pty, base_env  # noqa: E402
 TEMP = tempfile.TemporaryDirectory(prefix="changelog-startup-")
 ROOT = Path(TEMP.name)
 OFFICIAL_VERSION = "1.0.0"
-PORT_HEADER = "pi-port 0.1.0"
 OFFICIAL_OLD = "0.9.0"
 NOTE = "Fixture release note"
 
@@ -171,11 +170,16 @@ def has_changelog(text):
     return "What's New" in text or "Updated to v" in text
 
 
+def header_visible(kind, text):
+    if kind == "pi":
+        return "▀▀█" in text
+    return "typo" in text.lower()
+
+
 def run_suite(kind, exe, loopback_port):
     old = OFFICIAL_OLD
     version = OFFICIAL_VERSION
     note = NOTE
-    header = "▀▀█" if kind == "pi" else PORT_HEADER
     results = []
 
     def check(case, condition, detail):
@@ -262,7 +266,7 @@ def run_suite(kind, exe, loopback_port):
     text, saved = interactive(exe, agent)
     check(
         "quiet true",
-        header not in text and "What's New" in text and note in text,
+        not header_visible(kind, text) and "What's New" in text and note in text,
         {"text": text, "settings": saved},
     )
 
@@ -272,7 +276,7 @@ def run_suite(kind, exe, loopback_port):
     text, saved = interactive(exe, agent)
     check(
         "quiet header",
-        header in text and "What's New" in text and note in text,
+        header_visible(kind, text) and "What's New" in text and note in text,
         {"text": text, "settings": saved},
     )
 

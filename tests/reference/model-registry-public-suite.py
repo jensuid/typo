@@ -16,7 +16,7 @@ itself, not from configuration or a JavaScript-only fetch hook.
 Usage:
     python3 tests/reference/model-registry-public-suite.py \
         --pi /tmp/pi-v100-darwin-reference/pi/pi \
-        --rust target/debug/pi-port \
+        --rust target/debug/typo \
         --upstream /tmp/pi-v100-tag-current \
         --report-json tests/reference/upstream-suites/S8d8833bcc0.json
 """
@@ -1310,7 +1310,7 @@ def run_case(binary: Path, case, timeout: int, keep: bool):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pi", type=Path, default=Path("/tmp/pi-v100-darwin-reference/pi/pi"))
-    parser.add_argument("--rust", type=Path, default=REPO / "target/debug/pi-port")
+    parser.add_argument("--rust", type=Path, default=REPO / "target/debug/typo")
     parser.add_argument("--upstream", type=Path, default=Path("/tmp/pi-v100-tag-current"))
     parser.add_argument("--report-json", type=Path, help="write observed case dispositions to this path")
     parser.add_argument("--case", help="only cases whose title contains this text")

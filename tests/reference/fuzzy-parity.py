@@ -5,7 +5,7 @@ Usage:
   python3 tests/reference/fuzzy-parity.py \
       --pinned /tmp/pi-v100-tag-current \
       --pi /tmp/pi-v100-darwin-reference/pi/pi \
-      --rust-binary /path/to/shared-target/debug/pi-port
+      --rust-binary /path/to/shared-target/debug/typo
 
 What it does:
   1. Runs the pinned packages/tui/test/fuzzy.test.ts with Node's test runner.
@@ -211,7 +211,7 @@ def main() -> int:
     parser.add_argument("--pinned", type=Path, default=Path("/tmp/pi-v100-tag-current"))
     parser.add_argument("--pi", type=Path, default=Path("/tmp/pi-v100-darwin-reference/pi/pi"))
     parser.add_argument("--rust-binary", type=Path, default=None)
-    parser.add_argument("--rust-test-binary", type=Path, help="prebuilt cargo test --bin pi-port executable")
+    parser.add_argument("--rust-test-binary", type=Path, help="prebuilt cargo test --bin typo executable")
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()
 
@@ -245,7 +245,7 @@ def main() -> int:
         if args.rust_test_binary:
             command = [str(args.rust_test_binary.resolve()), *test_args]
         else:
-            command = ["cargo", "test", "--locked", "--bin", "pi-port", test_args[0], "--", *test_args[1:]]
+            command = ["cargo", "test", "--locked", "--bin", "typo", test_args[0], "--", *test_args[1:]]
         cargo, cargo_elapsed = run(command, args.repo)
         print(f"Rust cargo test (setup + run): exit {cargo.returncode} in {cargo_elapsed:.2f}s")
         parse_start = time.monotonic()

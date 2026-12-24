@@ -6,7 +6,7 @@ the upstream TypeScript ConfigSelectorComponent in memory. The Rust port has no
 in-process component API, so this adapter starts the selected executable with `config` in a PTY and
 asserts the same persisted settings transitions from the pinned test bodies.
 
-Standalone: python3 tests/reference/package-command-paths-config.py <pi-or-pi-port>
+Standalone: python3 tests/reference/package-command-paths-config.py <pi-or-typo>
 """
 import fcntl
 import json

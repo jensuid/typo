@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Credential lifecycle differential: Pi 1.0.0 vs the Rust port.
 
-Usage: python3 credential-lifecycle.py /path/to/pi /path/to/pi-port
+Usage: python3 credential-lifecycle.py /path/to/pi /path/to/typo
 
 Every profile is a throwaway HOME/PI_CODING_AGENT_DIR with synthetic secrets.
 No real credential store is read and no live provider is contacted: the OAuth

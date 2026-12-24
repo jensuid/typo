@@ -893,7 +893,7 @@ def read_log(root):
 
 def norm(value, root):
     if isinstance(value, str):
-        return value.replace(str(root), "<ROOT>").replace("pi-port", "pi")
+        return value.replace(str(root), "<ROOT>").replace("Typo", "pi").replace("typo", "pi")
     if isinstance(value, list):
         return [norm(x, root) for x in value]
     if isinstance(value, dict):

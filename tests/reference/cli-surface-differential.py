@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Executable CLI-surface differential: official Pi vs Rust candidate.
 
-Usage: python3 tests/reference/cli-surface-differential.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/cli-surface-differential.py /path/to/pi /path/to/typo
 
 Compares exit codes and stdout/stderr for deterministic CLI cases (version,
 help, unknown option, invalid mode, auth help). Branding/version strings are
-normalized (pi-port/0.1.0 vs pi/1.0.0) since the port's own versioning is a
+normalized (typo/0.1.26 vs pi/1.0.0) since the port's own versioning is a
 documented observable difference. Exits 0 when all cases match.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -23,12 +24,8 @@ CASES = [
 
 
 def normalize(text: str) -> str:
-    return (
-        text.replace("pi-port", "pi")
-        .replace("0.1.0", "VERSION")
-        .replace("1.0.0", "VERSION")
-        .replace("Rust coding assistant by dennisonbertram, based on Pi VERSION", "pi - AI coding assistant with read, bash, edit, write tools")
-    )
+    text = re.sub(r"\d+\.\d+\.\d+", "VERSION", text)
+    return text.replace("Typo", "pi").replace("typo", "pi")
 
 
 def run(binary: str, args: list[str]) -> tuple[int, str, str]:
