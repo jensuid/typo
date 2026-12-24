@@ -136,7 +136,7 @@ struct CompletedConnection {
 enum PendingWait<'a> {
     Direct,
     All,
-    Script(&'a str),
+    Script(&'a ScriptScan),
 }
 
 #[derive(Clone, Default)]
@@ -168,21 +168,249 @@ const DEFAULT_STARTUP_WAIT_MS: u64 = 10_000;
 /// Long enough to keep cancellation responsive without a busy wait.
 const PENDING_POLL: Duration = Duration::from_millis(50);
 
-fn contains_identifier(source: &str, word: &str) -> bool {
-    let boundary = |c: char| !c.is_ascii_alphanumeric() && c != '_';
-    source.match_indices(word).any(|(index, _)| {
-        source[..index].chars().next_back().is_none_or(boundary)
-            && source[index + word.len()..].chars().next().is_none_or(boundary)
+/// Enough JavaScript to find identifiers and string literals without treating
+/// comments or quoted text as calls. Regex literals are skipped so their
+/// contents cannot look like tool names.
+#[derive(Debug, PartialEq, Eq)]
+enum JsToken {
+    Ident(String),
+    Str(String),
+    DynamicTemplate(String),
+    Punct(char),
+}
+
+fn js_tokens(source: &str) -> Vec<JsToken> {
+    fn is_ident_start(c: char) -> bool {
+        c.is_ascii_alphabetic() || c == '_' || c == '$'
+    }
+    fn is_ident(c: char) -> bool {
+        is_ident_start(c) || c.is_ascii_digit()
+    }
+    fn regex_can_follow(previous: Option<&JsToken>) -> bool {
+        match previous {
+            None => true,
+            Some(JsToken::Punct(c)) => {
+                matches!(c, '(' | '[' | '{' | ',' | ';' | ':' | '=' | '!' | '?' | '&' | '|' | '+' | '-' | '*' | '%' | '^' | '~' | '<' | '>')
+            }
+            Some(JsToken::Ident(name)) => matches!(
+                name.as_str(),
+                "return" | "typeof" | "case" | "throw" | "await" | "in" | "of" | "else" | "do" | "yield" | "new"
+            ),
+            _ => false,
+        }
+    }
+    let chars: Vec<char> = source.chars().collect();
+    let mut tokens = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c.is_whitespace() {
+            i += 1;
+            continue;
+        }
+        if c == '/' && chars.get(i + 1) == Some(&'/') {
+            i += 2;
+            while i < chars.len() && chars[i] != '\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if c == '/' && chars.get(i + 1) == Some(&'*') {
+            i += 2;
+            while i + 1 < chars.len() && !(chars[i] == '*' && chars[i + 1] == '/') {
+                i += 1;
+            }
+            i = (i + 2).min(chars.len());
+            continue;
+        }
+        if c == '/' && regex_can_follow(tokens.last()) {
+            i += 1;
+            let mut in_class = false;
+            while i < chars.len() {
+                let ch = chars[i];
+                i += 1;
+                if ch == '\\' && i < chars.len() {
+                    i += 1;
+                } else if ch == '[' {
+                    in_class = true;
+                } else if ch == ']' {
+                    in_class = false;
+                } else if ch == '/' && !in_class {
+                    break;
+                } else if ch == '\n' {
+                    break;
+                }
+            }
+            while i < chars.len() && chars[i].is_ascii_alphabetic() {
+                i += 1;
+            }
+            continue;
+        }
+        if c == '\'' || c == '"' {
+            let quote = c;
+            i += 1;
+            let mut text = String::new();
+            while i < chars.len() {
+                let ch = chars[i];
+                i += 1;
+                if ch == '\\' && i < chars.len() {
+                    text.push(chars[i]);
+                    i += 1;
+                } else if ch == quote {
+                    break;
+                } else {
+                    text.push(ch);
+                }
+            }
+            tokens.push(JsToken::Str(text));
+            continue;
+        }
+        if c == '`' {
+            i += 1;
+            let mut text = String::new();
+            let mut dynamic = false;
+            while i < chars.len() {
+                let ch = chars[i];
+                if ch == '\\' && i + 1 < chars.len() {
+                    text.push(chars[i + 1]);
+                    i += 2;
+                } else if ch == '`' {
+                    i += 1;
+                    break;
+                } else {
+                    if ch == '$' && chars.get(i + 1) == Some(&'{') {
+                        dynamic = true;
+                    }
+                    text.push(ch);
+                    i += 1;
+                }
+            }
+            tokens.push(if dynamic {
+                JsToken::DynamicTemplate(text)
+            } else {
+                JsToken::Str(text)
+            });
+            continue;
+        }
+        if is_ident_start(c) {
+            let start = i;
+            i += 1;
+            while i < chars.len() && is_ident(chars[i]) {
+                i += 1;
+            }
+            tokens.push(JsToken::Ident(chars[start..i].iter().collect()));
+            continue;
+        }
+        if c.is_ascii_digit() {
+            i += 1;
+            while i < chars.len()
+                && (chars[i].is_ascii_alphanumeric() || chars[i] == '.' || chars[i] == '_')
+            {
+                i += 1;
+            }
+            continue;
+        }
+        tokens.push(JsToken::Punct(c));
+        i += 1;
+    }
+    tokens
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct ScriptScan {
+    all: bool,
+    words: Vec<String>,
+}
+
+impl ScriptScan {
+    fn needs_server(&self, server: &str) -> bool {
+        self.all || self.words.iter().any(|word| contains_namespace(word, server))
+    }
+}
+
+fn contains_namespace(text: &str, server: &str) -> bool {
+    let prefix = format!("mcp__{}", server.replace('-', "_"));
+    text.match_indices(&prefix).any(|(index, _)| {
+        let before = text[..index].chars().next_back();
+        if before.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_') {
+            return false;
+        }
+        let rest = &text[index + prefix.len()..];
+        rest.is_empty()
+            || rest.starts_with("__")
+            || !rest
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
     })
 }
 
 /// Mirrors Pi's `scriptNeedsServer`: a script that searches or enumerates
-/// tools reaches every server, while a direct namespace reaches one.
-fn script_needs_server(source: &str, server: &str) -> bool {
-    ["searchTools", "describeNamespace", "describeTool", "ALL_TOOLS"]
-        .iter()
-        .any(|helper| contains_identifier(source, helper))
-        || source.contains(&format!("mcp__{}", server.replace('-', "_")))
+/// tools reaches every server, while a direct namespace reaches one. A script
+/// that treats `tools` as a value or indexes it with a computed key could
+/// reach any server, so it waits for every pending server too.
+fn scan_script(source: &str) -> ScriptScan {
+    let tokens = js_tokens(source);
+    let mut all = false;
+    let mut words = Vec::new();
+    for token in &tokens {
+        match token {
+            JsToken::Ident(name) => {
+                if matches!(
+                    name.as_str(),
+                    "searchTools" | "describeNamespace" | "describeTool" | "ALL_TOOLS"
+                ) {
+                    all = true;
+                }
+                words.push(name.clone());
+            }
+            JsToken::Str(text) => words.push(text.clone()),
+            _ => {}
+        }
+    }
+    let mut i = 0;
+    while i < tokens.len() && !all {
+        if !matches!(&tokens[i], JsToken::Ident(name) if name == "tools") {
+            i += 1;
+            continue;
+        }
+        if i > 0 && matches!(tokens[i - 1], JsToken::Punct('.')) {
+            i += 1;
+            continue;
+        }
+        let mut j = i + 1;
+        let mut member = false;
+        if matches!(tokens.get(j), Some(JsToken::Punct('?'))) {
+            if matches!(tokens.get(j + 1), Some(JsToken::Punct('.'))) {
+                j += 2;
+                member = true;
+            } else {
+                all = true;
+                break;
+            }
+        } else if matches!(tokens.get(j), Some(JsToken::Punct('.'))) {
+            j += 1;
+            member = true;
+        }
+        if member {
+            if !matches!(tokens.get(j), Some(JsToken::Ident(_))) {
+                all = true;
+                break;
+            }
+        } else if matches!(tokens.get(j), Some(JsToken::Punct('['))) {
+            let static_key = matches!(tokens.get(j + 1), Some(JsToken::Str(_)))
+                && matches!(tokens.get(j + 2), Some(JsToken::Punct(']')));
+            if !static_key {
+                all = true;
+                break;
+            }
+        } else {
+            all = true;
+            break;
+        }
+        i += 1;
+    }
+    ScriptScan { all, words }
 }
 
 #[derive(Default)]
@@ -1487,7 +1715,7 @@ impl Registry {
         let wanted = |pending: &PendingConnection| match &wait {
             PendingWait::Direct => uses(&pending.server.config, "direct"),
             PendingWait::All => true,
-            PendingWait::Script(code) => script_needs_server(code, &pending.server.name),
+            PendingWait::Script(scan) => scan.needs_server(&pending.server.name),
         };
         loop {
             self.drain_completed(definitions, next);
@@ -1535,7 +1763,8 @@ impl Registry {
         source: &str,
         cancel: &Cancellation,
     ) -> Option<Value> {
-        self.waited_definitions(definitions, PendingWait::Script(source), None, cancel)
+        let scan = scan_script(source);
+        self.waited_definitions(definitions, PendingWait::Script(&scan), None, cancel)
     }
 
     /// `tool_search` and the resource tools reach every server.
@@ -3005,6 +3234,50 @@ mod tests {
         let _ = std::fs::remove_dir_all(&state);
     }
 
+    #[test]
+    fn background_codemode_waits_for_all_pending_on_dynamic_tool_reference() {
+        let state = lifecycle_state("background-dynamic");
+        let docs_state = state.join("docs");
+        let other_state = state.join("other");
+        std::fs::create_dir_all(&docs_state).unwrap();
+        std::fs::create_dir_all(&other_state).unwrap();
+        let docs_gate = state.join("docs-gate");
+        let other_gate = state.join("other-gate");
+        std::fs::write(&docs_gate, "hold").unwrap();
+        std::fs::write(&other_gate, "hold").unwrap();
+        let docs = background_server(&docs_state, "docs", "codemode", &docs_gate, &[]);
+        let other = background_server(&other_state, "other", "codemode", &other_gate, &[]);
+        let mut registry = test_registry(&state);
+        let mut definitions = Value::new_array();
+        let mut errors = Vec::new();
+        registry.connect_servers(
+            vec![(0, docs), (1, other)],
+            &mut definitions,
+            &mut errors,
+            true,
+        );
+        let cancel = Cancellation::default();
+        assert!(registry
+            .refresh(&definitions, &cancel, None, |_| false)
+            .is_none());
+        release(&docs_gate);
+        let gate = other_gate.clone();
+        let delayed = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            release(&gate);
+        });
+        registry.wait_for_script(
+            &definitions,
+            "const name = ['mcp', 'other', 'probe'].join('__'); await tools[name]({label:'other'})",
+            &cancel,
+        );
+        delayed.join().unwrap();
+        assert!(registry.tools.contains_key("mcp__docs__probe"));
+        assert!(registry.tools.contains_key("mcp__other__probe"));
+        assert!(registry.pending.is_empty());
+        drop(registry);
+        let _ = std::fs::remove_dir_all(&state);
+    }
 
     #[test]
     fn background_connection_failure_is_recorded_without_blocking_others() {
@@ -3276,6 +3549,54 @@ mod tests {
             ),
             "MCP server \"docs\" requires sign-in. Run /mcp to sign in."
         );
+    }
+
+    #[test]
+    fn script_scan_finds_static_and_dynamic_server_waits() {
+        let static_call = scan_script("await tools.mcp__docs__probe({label:'x'})");
+        assert!(!static_call.all);
+        assert!(static_call.needs_server("docs"));
+        assert!(!static_call.needs_server("other"));
+        assert!(!static_call.needs_server("doc"));
+
+        let string_key = scan_script(r#"await tools["mcp__docs__probe"]({})"#);
+        assert!(!string_key.all);
+        assert!(string_key.needs_server("docs"));
+        assert!(!string_key.needs_server("other"));
+
+        let static_template = scan_script("await tools[`mcp__docs__probe`]({})");
+        assert!(!static_template.all);
+        assert!(static_template.needs_server("docs"));
+
+        let comments_and_strings =
+            scan_script("// searchTools\nconst text = \"describeTool('x')\"; await tools.mcp__docs__probe({})");
+        assert!(!comments_and_strings.all);
+        assert!(comments_and_strings.needs_server("docs"));
+        assert!(!comments_and_strings.needs_server("other"));
+
+        let regex = scan_script("const pattern = /searchTools|ALL_TOOLS/; await tools.mcp__docs__probe({})");
+        assert!(!regex.all);
+        assert!(regex.needs_server("docs"));
+
+        assert!(scan_script("await searchTools('docs')").all);
+        assert!(scan_script("await describeTool('mcp__docs__probe')").all);
+        assert!(scan_script("const all = ALL_TOOLS").all);
+
+        let dynamic_name = scan_script(r#"const name = "mcp__" + server + "__probe"; await tools[name]({})"#);
+        assert!(dynamic_name.all);
+        let dynamic_template = scan_script("await tools[`mcp__${server}__probe`]({})");
+        assert!(dynamic_template.all);
+        let alias = scan_script("const t = tools; await t[name]({})");
+        assert!(alias.all);
+        let optional = scan_script("await tools?.[name]({})");
+        assert!(optional.all);
+
+        let prefix_boundary = scan_script("await tools.mcp__docs2__probe({})");
+        assert!(!prefix_boundary.needs_server("docs"));
+        assert!(prefix_boundary.needs_server("docs2"));
+        let underscore_boundary = scan_script("await tools.mcp__docs_extra__probe({})");
+        assert!(!underscore_boundary.needs_server("docs"));
+        assert!(underscore_boundary.needs_server("docs_extra"));
     }
 }
 
