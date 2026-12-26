@@ -5,7 +5,7 @@ Usage:
     python3 tests/reference/terminal-image-pty.py [UPSTREAM] [RUST]
 
 `UPSTREAM` may be the pinned Pi `packages/coding-agent/dist/cli.js` (run with
-node) or a native executable. `RUST` defaults to `target/debug/pi-port`.
+node) or a native executable. `RUST` defaults to `target/debug/typo`.
 The script creates a saved session containing a text + 20x20 PNG tool result,
 launches both programs with each stored `terminal.images` value in regular and
 fullscreen layouts, and checks the negotiated sequence, reserved rows, text
@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pty_cells import Pty, base_env  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_RUST = ROOT / "target/debug/pi-port"
+DEFAULT_RUST = ROOT / "target/debug/typo"
 DEFAULT_UPSTREAM = Path(
     os.environ.get(
         "PI_UPSTREAM",

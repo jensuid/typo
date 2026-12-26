@@ -8,7 +8,7 @@ Upstream credit: Pi by Mario Zechner and the Pi contributors (MIT).
 
 ## Loopback coverage (repeatable, no credentials)
 
-Run: `python3 tests/reference/direct-provider-loopback.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port`
+Run: `python3 tests/reference/direct-provider-loopback.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo`
 
 Per API — all ten advertised chat APIs (`openai-completions`,
 `anthropic-messages`, `google-generative-ai`, `openai-responses`,
@@ -84,7 +84,7 @@ now pass without production behavior changes.
 
 Build isolation matters for evidence: while verifying this branch another
 worktree was compiling into the shared `target/`, replacing
-`target/debug/pi-port` between build and run. The passing run above used
+`target/debug/typo` between build and run. The passing run above used
 `CARGO_TARGET_DIR=/Users/dennison/develop/pi-morph-queue-AUo9Ig/target/B13
 CARGO_INCREMENTAL=0` and was re-checked from the built binary rather than
 from an incremental artifact. Use a per-worktree target directory when
@@ -175,7 +175,7 @@ custom-provider gateways.
 Preconditions: export the named variable in your shell first (never paste
 its value into a command, file, or log), use a throwaway agent dir, and run
 from a scratch directory containing `marker.txt` with contents
-`lumen-68453`. Replace `target/debug/pi-port` with the candidate under test;
+`lumen-68453`. Replace `target/debug/typo` with the candidate under test;
 run the identical command with `/tmp/pi-v100-darwin-reference/pi/pi` as the
 oracle. Default model ids are from `DEFAULT_MODELS`
 ([src/catalog.rs](../src/catalog.rs)); substitute a cheaper model your
@@ -183,14 +183,14 @@ account can access where noted.
 
 | # | Provider / API | Credential env | Command (candidate; repeat with Pi binary) | Expected success artifact |
 | --- | --- | --- | --- | --- |
-| L1 | `openai` / `openai-responses` | `OPENAI_API_KEY` | `PI_CODING_AGENT_DIR=$PWD/agent target/debug/pi-port --mode json --no-extensions --no-skills --no-context-files --provider openai --model gpt-5.5 "Use the read tool to read marker.txt. Reply with only the contents."` then same with `--continue "From our conversation, repeat the exact marker again. No tools."` | exit 0; stdout JSONL has `message_update`, one `tool_execution_start:read`, final assistant text `lumen-68453`; resume run shares the session `id`, has no tool start, repeats the marker; a session JSONL exists under `agent/sessions/` |
+| L1 | `openai` / `openai-responses` | `OPENAI_API_KEY` | `PI_CODING_AGENT_DIR=$PWD/agent target/debug/typo --mode json --no-extensions --no-skills --no-context-files --provider openai --model gpt-5.5 "Use the read tool to read marker.txt. Reply with only the contents."` then same with `--continue "From our conversation, repeat the exact marker again. No tools."` | exit 0; stdout JSONL has `message_update`, one `tool_execution_start:read`, final assistant text `lumen-68453`; resume run shares the session `id`, has no tool start, repeats the marker; a session JSONL exists under `agent/sessions/` |
 | L2 | `anthropic` / `anthropic-messages` | `ANTHROPIC_API_KEY` | as L1 with `--provider anthropic --model claude-opus-4-8` | same artifact shape as L1 |
 | L3 | `google` / `google-generative-ai` | `GEMINI_API_KEY` | as L1 with `--provider google --model gemini-3.1-pro-preview` | same artifact shape as L1 |
 | L4 | `google-vertex` / `google-vertex` | ADC (`gcloud auth application-default login`) or `GOOGLE_CLOUD_API_KEY` | as L1 with `--provider google-vertex --model gemini-3.1-pro-preview` | same artifact shape as L1 |
 | L5 | `azure-openai-responses` / `azure-openai-responses` | `AZURE_OPENAI_API_KEY` (+ your resource in `models.json`) | as L1 with `--provider azure-openai-responses --model gpt-5.4` | same artifact shape as L1 |
 | L6 | `mistral` / `mistral-conversations` | `MISTRAL_API_KEY` | as L1 with `--provider mistral --model devstral-medium-latest` | same artifact shape as L1 |
 | L7 | `amazon-bedrock` / `bedrock-converse-stream` | AWS credentials / `AWS_BEARER_TOKEN_BEDROCK` | as L1 with `--provider amazon-bedrock --model us.anthropic.claude-opus-4-6-v1` | same artifact shape as L1 |
-| L8 | `openai-codex` / `openai-codex-responses` (SSE + WS) | ChatGPT OAuth (`pi-port` login flow; no env key) | as L1 with `--provider openai-codex --model gpt-6.1-sol`, once with default transport and once after setting `"transport":"sse"` in `agent/settings.json` | both runs produce the L1 artifact; WS run additionally shows no `provider_transport_failure` diagnostic in the session JSONL |
+| L8 | `openai-codex` / `openai-codex-responses` (SSE + WS) | ChatGPT OAuth (`typo` login flow; no env key) | as L1 with `--provider openai-codex --model gpt-6.1-sol`, once with default transport and once after setting `"transport":"sse"` in `agent/settings.json` | both runs produce the L1 artifact; WS run additionally shows no `provider_transport_failure` diagnostic in the session JSONL |
 | L9 | `openrouter` (regression gate, already passing) | `OPENROUTER_API_KEY` | `cargo test --locked --test openrouter_live -- --ignored` | both ignored tests pass (`PONG` text test + streaming/tool/resume test) |
 
 Record per row: date, binary SHA (`--version` + commit), model actually

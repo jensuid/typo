@@ -112,7 +112,12 @@ Official Pi reports a JSON `SyntaxError` for the last case; Rust returns
   package whose manifest is unparsable instead aborts loading: official Pi
   throws `SyntaxError: JSON Parse error`, while Rust returns
   `Failed to load extension "<extension>": Failed to load extension: Invalid
-  package config <package.json>.` The `pi-port -ne` hint is retained.
+  package config <package.json>.` The `typo -ne` hint is retained.
+- Package manifest paths (`pi.extensions`, `pi.skills`, `pi.prompts`,
+  `pi.themes`) must be relative and stay inside the package root. Entries with
+  `..` or absolute paths, and exact or globbed entries whose symlink target
+  resolves outside the package root, are ignored; symlinks that resolve inside
+  the root remain valid.
 
 ## Remaining gaps
 

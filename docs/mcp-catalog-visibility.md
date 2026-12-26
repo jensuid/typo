@@ -61,9 +61,9 @@ early drain does not append a system message.
 
 ```sh
 python3 tests/reference/mcp-catalog-visibility.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 python3 tests/reference/mcp-replacement-publication.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 ```
 
 The six `mcp-catalog-visibility.py` cases cover:

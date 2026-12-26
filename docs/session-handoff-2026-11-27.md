@@ -16,7 +16,7 @@ Resume from `4e7e15e` or a later verified descendant on `main`. The first two Mu
 
 ## Local evidence
 
-The checkout is `/Users/dennison/develop/pi-port`. The pinned upstream source is `/tmp/pi-v100-tag-current` and the official macOS binary is `/tmp/pi-v100-darwin-reference/pi/pi`. The third-batch session manifest, prompt files, logs, and exit files are under `/Users/dennison/develop/pi-muse-20261127-125258-2csercga/`. Logs for the two discrepancies are `/tmp/pi-recovery-generation-diff.log` and `/tmp/pi-combined-json-repeat.log`. The Cargo suite log is `/tmp/pi-round-two-combined-rerun.log`. These machine-local paths may be unavailable on another host.
+The checkout is `/Users/dennison/develop/typo`. The pinned upstream source is `/tmp/pi-v100-tag-current` and the official macOS binary is `/tmp/pi-v100-darwin-reference/pi/pi`. The third-batch session manifest, prompt files, logs, and exit files are under `/Users/dennison/develop/pi-muse-20261127-125258-2csercga/`. Logs for the two discrepancies are `/tmp/pi-recovery-generation-diff.log` and `/tmp/pi-combined-json-repeat.log`. The Cargo suite log is `/tmp/pi-round-two-combined-rerun.log`. These machine-local paths may be unavailable on another host.
 
 ## Muse assignments started after this handoff
 

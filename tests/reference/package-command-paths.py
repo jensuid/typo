@@ -174,7 +174,7 @@ def project_trust_extension_comparison(pi: Path, rust: Path, work: Path, env: di
 	extension-free control that must stay untrusted.
 	"""
 	observations = {}
-	for label, binary in (("pi", pi), ("pi-port", rust)):
+	for label, binary in (("pi", pi), ("typo", rust)):
 		for variant, extension in (("hook", True), ("control", False)):
 			base = work / f"project-trust-{label}-{variant}"
 			agent, project = base / "agent", base / "project"
@@ -213,7 +213,7 @@ def main() -> int:
 	parser = argparse.ArgumentParser(description=__doc__)
 	parser.add_argument("--upstream", required=True, type=Path, help="pinned built Pi checkout")
 	parser.add_argument("--pi", required=True, type=Path, help="official Pi 1.0.0 executable")
-	parser.add_argument("--rust", required=True, type=Path, help="Rust pi-port executable")
+	parser.add_argument("--rust", required=True, type=Path, help="Rust typo executable")
 	parser.add_argument("--artifacts", type=Path, help="optional directory for raw oracle/Rust logs")
 	parser.add_argument("--write-report", action="store_true", help="replace the recorded candidate report")
 	args = parser.parse_args()
@@ -240,8 +240,8 @@ def main() -> int:
 	if pi_version != "1.0.0":
 		raise SystemExit(f"official Pi is {pi_version!r}, expected 1.0.0")
 	rust_help = subprocess.check_output([str(rust), "--help"], text=True)
-	if "pi-port" not in rust_help:
-		raise SystemExit(f"{rust} does not look like the pi-port binary (--help lacks pi-port)")
+	if "typo" not in rust_help:
+		raise SystemExit(f"{rust} does not look like the typo binary (--help lacks typo)")
 	if rust.parent.name == "bin" and (rust.parent.parent / ".crates2.json").exists():
 		raise SystemExit(f"{rust} is an installed Cargo binary; refusing to run self-update cases")
 	if not shutil.which("node"):
@@ -377,7 +377,7 @@ def main() -> int:
 				entry["reason"] = ("The case hands an in-process extensionFactories callback to main()'s "
 				                   "programmatic options; neither executable has a CLI seam for in-process "
 				                   "factories, so the literal call cannot reach Rust. The production user-extension "
-				                   "path is compared instead: both `pi list` and `pi-port list` print Project "
+				                   "path is compared instead: both `pi list` and `typo list` print Project "
 				                   "packages: npm:@project/pkg when <agent>/extensions/trust.ts answers "
 				                   "project_trust, and both print No packages installed. without it.")
 			elif title == FIXTURE_CASE:
@@ -449,7 +449,7 @@ def main() -> int:
 				"Oracle: original TypeScript suite in an isolated copy of the pinned built checkout.",
 				"Rust leg: the same suite after replacing only src/main.ts and src/package-manager-cli.ts "
 				"with shims that spawn the Rust binary and replay stdout/stderr through console.",
-				"The Rust product name is intentionally pi-port; shim output normalizes pi-port to pi so the "
+				"The Rust product name is intentionally typo; shim output normalizes typo to pi so the "
 				"pinned help/error assertions exercise the Rust text.",
 				"Cases 17-19 construct the upstream TS ConfigSelectorComponent in memory; the public comparison drives "
 				"both config TUIs and checks the visible transitions and persisted settings.",

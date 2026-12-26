@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Credential-store interoperability: Pi 1.0.0 and the Rust port, one profile.
 
-Usage: python3 credential-interop.py /path/to/pi /path/to/pi-port
+Usage: python3 credential-interop.py /path/to/pi /path/to/typo
 
 Every profile is a throwaway HOME/PI_CODING_AGENT_DIR containing only a
 synthetic `fixture` radius provider. The gateway is a loopback
@@ -16,7 +16,7 @@ Covered:
   * malformed stores (invalid JSON, array, null, string, empty, missing) in
     both orders, including file preservation;
   * stale `auth.json.lock` directories (Pi and Rust both reclaim them);
-  * the legacy regular `auth.json.lock` file written by older pi-port builds
+  * the legacy regular `auth.json.lock` file written by older typo builds
     (Pi cannot reclaim it; current Rust can, then Pi works again);
   * cancelling a waiter blocked behind the other implementation's rotation;
   * cleanup: no `auth.json.lock`, `oauth-refresh-*.lock`, or temp files.
@@ -476,7 +476,7 @@ def stale_lock_case(url):
 
 
 def legacy_lock_file_case(url):
-    """A profile last written by pi-port 7a55983 has a regular lock file."""
+    """A profile last written by typo 7a55983 has a regular lock file."""
     reset_requests()
     root, agent = profile(url, expired_auth())
     lock = agent / "auth.json.lock"

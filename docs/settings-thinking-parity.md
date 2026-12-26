@@ -8,7 +8,7 @@ the same labels, choices, precedence, and persistence.
 ```sh
 cargo build --locked
 python3 tests/reference/settings-thinking-parity.py \
-  --port "$PWD/target/debug/pi-port" \
+  --port "$PWD/target/debug/typo" \
   --pi "$PI_BINARY"
 ```
 

@@ -1,6 +1,6 @@
 # Typo Architecture Overview
 
-Typo is a standalone Rust coding-agent harness (~117k LOC across ~196 Rust modules) originally ported from [Pi 1.0.0](https://github.com/earendil-works/pi/tree/v1.0.0).
+Typo is a standalone Rust coding-agent harness (~256k LOC across ~335 Rust modules) originally ported from [Pi 1.0.0](https://github.com/earendil-works/pi/tree/v1.0.0).
 
 ## Design Principles
 
@@ -14,7 +14,7 @@ The interactive startup chooser in `src/startup_session.rs` records a global pre
 
 FreePi guide lookup runs through `src/agent/hosted_skills.rs` and `src/freepi/skill_lookup/`. The agent checks the active session and model before and after a lookup. The transport accepts only a credential for the configured origin, rejects redirects, limits responses to 128 KiB and bounds each request to four seconds. A public response can supply a profile for the next lookup. Private calls use catalog names without sending query text, model IDs or project stack labels. The current branch stores up to 16 guide IDs and release digests in `freepi_skill_pins` custom entries. After compaction Typo revalidates the latest guide when the permission policy allows automatic lookup. It checks the retained messages, including text blocks and tool results, before appending a recovered guide. Helper files are written to private temporary files and installed without replacing an existing file.
 
-Dialogs are drawn by `src/modal.rs`: one box with a fixed width and top edge, a title, a body that keeps its height while a list is filtered, and one row of keys. A dialog fills in a `Modal` and calls `draw`; it does not position the cursor or clear the screen. When it closes, the editor clears it inside its next frame, so steps do not flash. Browser sign-ins share `src/interactive/sign_in.rs`.
+Dialogs are drawn by `src/modal.rs`: one box with a fixed width and top edge, a title, a body that keeps its height while a list is filtered, and one row of keys. A dialog fills in a `Modal` and calls `draw`; `draw` positions the cursor and blanks its own rectangle, When it closes, the editor clears it inside its next frame, so steps do not flash. Browser sign-ins share `src/interactive/sign_in.rs`.
 
 `/panel` lives in `src/interactive/panel/`. `source.rs` is what it reads: shared handles that stay live, plus facts copied from the agent (MCP servers, skills, permission rules), because the agent is busy during a turn. Each section (`now.rs`, `changes.rs`, `schedule.rs`, `mcp.rs`, `skills.rs`, `permissions.rs`) turns that into plain rows, and every row lists its own actions; keys, hints and click areas all come from that list. Agents reuses `tasks.rs`. `view.rs` draws rows and is the only place that adds colour, after removing control characters. `git.rs` runs git on its own thread: looking uses the hardened read-only runner behind `git_inspect`, and only staging and committing use the user's git settings and hooks. Looking also passes `--ignore-submodules=dirty`, so git never runs inside a submodule, where filters from the submodule's own config would apply. `mod.rs` owns the terminal, keys and dialogs. `open.rs` opens the panel between turns or during one; actions that change the agent are ordinary slash commands, run at once between turns and queued during a turn. The panel gives way when a turn ends or a `/loop` prompt is due, and opens again afterwards. While it is open, approval questions wait in `permissions.rs` until the user lets one through.
 
@@ -56,7 +56,7 @@ Before every provider request, `tool_history::repair` rewrites anything a provid
 | **Subagents, Bus & Hot-Reload** | `subagent.rs`, `subagent/{workflow,group,group_result,git_inspect}.rs`, `bus.rs`, `agents_mode.rs`, `hot_reload.rs` | Native subagents stream single tasks, parallel groups, chains and planner-led workflows. Read-only children get the argv-only `git_inspect` tool, and `send_message` continues a completed child from its private session file. They use the authenticated UDS Tree Bus and same-folder Peer Bus with HMAC-SHA256. Agent modes live in `.pi/agents/*.md`. Resource reload and binary `exec()` preserve detached subagents. |
 | **External CLI Harnesses** | `harness/mod.rs`, `harness/claude.rs`, `harness/codex.rs`, `harness/opencode.rs`, `harness/acp.rs`, `harness/process.rs` | ToS-compliant drivers for official first-party CLIs (`claude`, `codex`, `opencode`, API-key `gemini`, custom ACP) with PGID reaping and read-only enforcement |
 | **MCP Client, Server & Bus Bridge** | `mcp.rs`, `mcp/stdio.rs`, `mcp/http.rs`, `mcp/client.rs`, `mcp/registry.rs`, `mcp/oauth_*.rs`, `mcp/server.rs`, `mcp/bus_bridge.rs` | Stdio and Streamable HTTP MCP clients, SSE resumption, OAuth discovery & token refresh, `tool_search`, live catalog replacement, general-purpose inbound stdio MCP server (`typo mcp serve`), and `typo mcp bus-bridge` bridging external harnesses onto the Tree Bus |
-| **JS Extensions & Code Mode** *(Pi 1.0.0 compatibility layer)* | `extensions.rs`, `extensions/*.mjs`, `extensions/host.cjs`, `codemode.rs`, `codemode/*` (saved script tools in `codemode/library.rs`), `vendor/pi-*`, `vendor/quickjs-wasi`, `vendor/typebox` | Persistent Node.js worker host for Pi JS/TS extensions + per-call Node/QuickJS-WASM worker for Code Mode scripts |
+| **JS Extensions & Code Mode** *(Pi 1.0.0 compatibility layer)* | `extensions.rs`, `extensions/*.mjs`, `extensions/host.cjs`, `codemode.rs`, `codemode/*` (saved script tools in `codemode/library.rs`), `vendor/pi-*`, `vendor/quickjs-wasi`, `vendor/typebox` | Persistent Node.js worker host for Pi JS/TS extensions + per-call Node/QuickJS-WASM worker for Code Mode scripts. Code Mode waits for pending MCP handshakes named by the script's tool references, or for all pending servers when `tools` is accessed dynamically |
 
 ---
 
@@ -64,10 +64,11 @@ Before every provider request, `tool_history::repair` rewrites anything a provid
 
 To write an extension, see [EXTENSIONS.md](EXTENSIONS.md).
 
-Today, Typo embeds ~46k lines of JavaScript (`src/extensions/` + `vendor/pi-*` + `vendor/typebox` + `vendor/quickjs-wasi`) compressed into the binary by `build.rs` purely to maintain Pi 1.0.0 JS/TS extension and Code Mode compatibility:
+Today, Typo embeds ~47k lines of JavaScript (`src/extensions/` ~21k plus vendored `vendor/pi-*`, `vendor/typebox` and `vendor/quickjs-wasi` ~27k) compressed into the binary by `build.rs` purely to maintain Pi 1.0.0 JS/TS extension and Code Mode compatibility:
 
 - **When no extensions or Code Mode are loaded** (`-ne` or empty `extensions/`), Node.js is **never spawned** — Typo runs 100% natively in Rust.
 - **When a JS/TS extension is loaded**, `src/extensions.rs` spawns a persistent `node` process communicating over newline-delimited JSON RPC on stdin/stdout, delegating provider calls, tools, and UI dialogs back to Rust.
+- **Dynamic hook registration:** the host reports its active hook subscriptions to Rust (`subscribedEvents`) whenever a hook is added; the shared Rust event gate is read live, so hooks registered after startup (for example from `session_start` or a command) take effect immediately.
 - **Next evolution:** Because the extension boundary is already message-based (JSONL over stdio) rather than an in-process ABI, Typo is cleanly positioned to:
   1. Gate the embedded JS/Node extension layer behind an optional Cargo feature flag for lean cloud-sandbox builds.
   2. Introduce a first-class, versioned **native Rust extension protocol** (out-of-process Rust binaries or WASM components) that requires zero Node.js runtime.

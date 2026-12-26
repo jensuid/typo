@@ -8,7 +8,7 @@ PTY and use the same theme submenu navigation path.
 
 Usage:
   python3 tests/reference/settings-selector-parity.py \
-      --port "$CARGO_TARGET_DIR/debug/pi-port" \
+      --port "$CARGO_TARGET_DIR/debug/typo" \
       --pi /tmp/pi-v100-tag-current/packages/coding-agent/dist/bundle/cli.js
 """
 import argparse
@@ -238,12 +238,12 @@ def seeded_root(**overrides):
 def restart_checks(binary, exe, args):
     """Verify a fresh process applies persisted values; no --tui-mode flag."""
     checks = []
-    banner = "pi-port" if binary == "port" else "v1.0.0"
+    banner = "typo" if binary == "port" else "v1.0.0"
     for quiet, shown in [(True, False), ("header", True), (False, True)]:
         root, env = seeded_root(quietStartup=quiet, tuiMode="fullscreen")
         p = launch_restart(exe, args, root, env)
         try:
-            visible = any(banner in line["text"] for line in rows(p))
+            visible = any(banner in line["text"].lower() for line in rows(p))
             checks.append((f"quietStartup={quiet!r} startup banner", visible == shown, {"visible": visible, "expected": shown}))
         finally:
             p.close()
@@ -281,7 +281,7 @@ def main():
     parser.add_argument("--only", default="")
     options = parser.parse_args()
     if not options.port:
-        parser.error("--port is required (path to target/debug/pi-port)")
+        parser.error("--port is required (path to target/debug/typo)")
     binaries = {
         "port": (options.port, []),
         "pi": ("node", [options.pi]) if options.pi.endswith(".js") else (options.pi, []),

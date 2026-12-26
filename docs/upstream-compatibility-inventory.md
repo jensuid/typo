@@ -12,7 +12,7 @@ evidence in this Rust repository. This is item 6 in [HANDOFF.md](../HANDOFF.md)
 | Official reference executable | `/tmp/pi-v100-darwin-reference/pi/pi` — `--version` prints `1.0.0` (verified in this pass) |
 | Pinned upstream source/tests | `/tmp/pi-v100-upstream-tests.5aFxGZ` (vitest 4.1.11, Node v24.21.0 used for oracle runs) |
 | This repository base | `ce40c7680b04102d40ee7406d6f05d185101a961` (see commit history) |
-| Rust candidate in this pass | `target/debug/pi-port` (debug build; `--version` prints the crate version `0.1.0`, not `1.0.0` — the port's own versioning, recorded here as an observable difference, not changed in this inventory-only change) |
+| Rust candidate in this pass | `target/debug/typo` (debug build; `--version` prints the crate version `0.1.0`, not `1.0.0` — the port's own versioning, recorded here as an observable difference, not changed in this inventory-only change) |
 | Scope of this inventory | `packages/coding-agent/test`, `packages/agent/test`, `packages/ai/test`, `packages/tui/test` — every `*.test.ts` file, plus non-test fixtures/helpers listed for navigation |
 
 Upstream credit: Pi is by Mario Zechner and the Pi contributors; this port is an
@@ -76,7 +76,7 @@ credentials were used or printed; live-provider tests were not run.
 | --- | --- | --- |
 | R1 | `cargo test --locked --offline --test rpc --test sessions --test resources --test packages` | **Passed: rpc 133, sessions 30, resources 66, packages 9** (0 failed). |
 | R2 | `cargo test --locked --offline --test terminal` | **2 passed, 41 failed — environment:** the Python PTY fixture raises `OSError: out of pty devices` (`pty.openpty()` in `tests/fixtures/…` via [terminal.rs](../tests/terminal.rs) (line 67)). HANDOFF records the terminal suite passing on macOS in prior gates; in this sandbox PTYs are exhausted, so TUI/PTY Rust evidence in this pass is code-mapped but **not re-executed**. |
-| R3 | `./target/debug/pi-port --version` vs `/tmp/pi-v100-darwin-reference/pi/pi --version` | Rust: `0.1.0`; reference: `1.0.0` (see Pin table). |
+| R3 | `./target/debug/typo --version` vs `/tmp/pi-v100-darwin-reference/pi/pi --version` | Rust: `0.1.0`; reference: `1.0.0` (see Pin table). |
 
 Differential scripts under [tests/reference/](../tests/reference/) (HANDOFF-recorded
 Pi-vs-Rust matches, not all re-run in this pass): `between-turn-compaction.py`
@@ -928,9 +928,9 @@ cargo test --locked --offline --test rpc --test sessions --test resources --test
 cargo test --locked --offline --test terminal   # needs free PTY devices
 
 # differentials (official binary first, Rust candidate second)
-python3 tests/reference/parallel-tool-comparison.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
-python3 tests/reference/tool-scheduler-stress.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
-python3 tests/reference/mcp-dynamic-batch.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+python3 tests/reference/parallel-tool-comparison.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
+python3 tests/reference/tool-scheduler-stress.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
+python3 tests/reference/mcp-dynamic-batch.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 ```
 
 A file may only move out of `UNRESOLVED` when a named Rust test, a passing

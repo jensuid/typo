@@ -334,7 +334,7 @@ def env_for(root: Path):
                 NO_COLOR="1", FORCE_COLOR="0")
 
 def norm(text: str, root: Path):
-    return text.replace(str(root), "<ROOT>").replace("pi-port", "pi")
+    return text.replace(str(root), "<ROOT>").replace("Typo", "pi").replace("typo", "pi")
 
 def run(binary, root, args, inp=None):
     p = subprocess.run([binary, *args], cwd=root / "work", env=env_for(root), input=inp,

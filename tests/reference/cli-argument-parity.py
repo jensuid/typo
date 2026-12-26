@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Executable CLI argument/command parity between Pi 1.0.0 and the Rust port.
 
-Usage: python3 tests/reference/cli-argument-parity.py /path/to/pi-v1.0.0 target/debug/pi-port
+Usage: python3 tests/reference/cli-argument-parity.py /path/to/pi-v1.0.0 target/debug/typo
 
 Upstream case mapping (packages/coding-agent/test):
 - args.test.ts (80 cases): mirrored one-for-one by tests/arguments.rs against
@@ -20,7 +20,7 @@ Upstream case mapping (packages/coding-agent/test):
   as a message, so --version still wins; the experimental server/client
   commands themselves are a TypeScript-only development entrypoint.
 
-Normalization: product name (pi-port -> pi), version numbers, session
+Normalization: product name (typo -> pi), version numbers, session
 ids/timestamps/cwds, temp paths, and package documentation paths. The two
 executables have different installation directories. The package-docs
 fixture checks paths explicitly in shared and isolated installations.
@@ -43,7 +43,7 @@ SESSION_HEADER = re.compile(r'\{"type":"session".*\}')
 
 def normalize(text, root):
     text = ANSI.sub("", text)
-    text = text.replace("pi-port", "pi")
+    text = text.replace("Typo", "pi").replace("typo", "pi")
     text = VERSION.sub("<VERSION>", text)
     if root:
         text = text.replace(root, "<TMP>")

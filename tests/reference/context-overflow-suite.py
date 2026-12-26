@@ -15,7 +15,7 @@ transport with provider-shaped loopback responses:
   loopback server, so their assertions run without a local daemon.
 
 The transformed suite runs once under the official Pi 1.0.0 binary and once
-under the Rust `pi-port` extension host.  A loopback comparison is `verified` only when the
+under the Rust `typo` extension host.  A loopback comparison is `verified` only when the
 original assertions pass in both implementations, each host makes exactly one
 provider request, and both hosts send the same prompt text.
 
@@ -26,7 +26,7 @@ Usage:
   python3 tests/reference/context-overflow-suite.py \
     --upstream /path/to/built/pinned/pi \
     --pi /tmp/pi-v100-darwin-reference/pi/pi \
-    --rust /path/to/target/debug/pi-port
+    --rust /path/to/target/debug/typo
 
 Pass --write-report to regenerate tests/reference/upstream-suites/S989840d020.json.
 """

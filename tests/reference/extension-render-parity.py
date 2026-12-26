@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic PTY differential for extension-owned TUI rendering.
 
-Usage: python3 tests/reference/extension-render-parity.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/extension-render-parity.py /path/to/pi /path/to/typo
 
 Compares Pi 1.0.0 with the Rust port on custom headers/footers, widgets,
 statuses, custom entries/messages, tool renderers, visible width, truncation,

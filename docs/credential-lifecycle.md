@@ -7,17 +7,17 @@ synthetic `auth.json`, `oauth.json`, and `models.json` files, an isolated
 printed, or sent to a provider.
 
 Reference executable: `/tmp/pi-v100-darwin-reference/pi/pi` (`--version` 1.0.0).
-Rust candidate: `target/debug/pi-port` at the revision containing this document.
+Rust candidate: `target/debug/typo` at the revision containing this document.
 
 Run the differential check:
 
 ```sh
 python3 tests/reference/credential-lifecycle.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 python3 tests/reference/credential-interop.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 python3 tests/reference/credential-lock-ownership.py \
-  /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port \
+  /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo \
   --proper-lockfile /tmp/pi-v100-tag-current/node_modules/proper-lockfile
 ```
 
@@ -131,7 +131,7 @@ The reference script compares the parsed `auth.json`, the migrated marker, and
   directory remains empty, which lets Pi's non-compromised release use
   `rmdir`. On Unix and Windows the handle identity comes from the device and
   inode or the volume serial and file index; Windows behavior is implemented
-  but not yet exercised on a native host. Older pi-port builds used a regular
+  but not yet exercised on a native host. Older typo builds used a regular
   advisory `flock` file at that path; Rust waits for and then reclaims such a
   file, and current builds leave no lock behind. The refresh path and the
   `auth check`/`print-*` credential listing read under this lock. Two processes
@@ -179,7 +179,7 @@ resolution, not keychain plus file.
 `auth.json` is written atomically through a private temporary file and rename
 with mode `0600`. `oauth.json.migrated` is kept beside it. The refresh lock is
 the same `auth.json.lock` directory Pi uses, held across the provider request;
-the per-provider `oauth-refresh-<hash>.lock` files from earlier pi-port builds
+the per-provider `oauth-refresh-<hash>.lock` files from earlier typo builds
 are no longer created and are ignored if present.
 
 ## Known gaps
@@ -188,7 +188,7 @@ are no longer created and are ignored if present.
 | --- | --- | --- |
 | Port does not write `models-store.json` during legacy credential migration | Pi may create/update this adjacent model-preference store; credential content itself matches | Cosmetic/adjacent; not changed |
 | Migrated settings and credentials | Rust adds a trailing LF after nonempty JSON. The pinned Pi executable wrote neither file with a trailing LF. | Parsed migration contents match |
-| Profiles written by pi-port before this change contain a regular `auth.json.lock` file | Pi 1.0.0 waits for its 15-second credential deadline and fails `Failed to resolve credential`; current Rust reclaims the file for an older process, removes it, and rotates | Tested in `credential-interop.py`; run Rust once to migrate |
+| Profiles written by typo before this change contain a regular `auth.json.lock` file | Pi 1.0.0 waits for its 15-second credential deadline and fails `Failed to resolve credential`; current Rust reclaims the file for an older process, removes it, and rotates | Tested in `credential-interop.py`; run Rust once to migrate |
 | Concurrent read during Pi's in-place write | Refresh and credential-listing reads now take the directory lock, so those paths cannot observe a partial Pi write | Tested by gated filesystem and simultaneous races |
 | Other direct `auth.json` readers (footer, catalog, llama state) | These parse without the directory lock; a read concurrent with Pi's in-place write can fail and is retried or displayed as missing until the next read | Not exercised as a live race; refresh and `auth check` are locked |
 | Lock behavior on native Windows and network filesystems | Windows uses a directory handle with `FILE_FLAG_BACKUP_SEMANTICS`, with volume/file identity and a heartbeat, but native Windows and network-filesystem semantics were not exercised on the macOS host | Implemented; unverified natively |
@@ -280,7 +280,7 @@ the directory lock) produced 48 failures. The representative failures were:
   because Rust held only the per-provider advisory file.
 - `race:*`: one or both processes failed and lock artifacts remained in most
   repetitions.
-- `stale-lock:pi-port`: Rust could not open the lock directory as a file, so it
+- `stale-lock:typo`: Rust could not open the lock directory as a file, so it
   never reclaimed Pi's stale directory.
 - `legacy-lock`: Pi failed on the regular lock file, Rust succeeded but left the
   file, and Pi still failed afterwards.

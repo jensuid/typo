@@ -76,7 +76,7 @@ module.exports = pi => {
     (project_extensions / "trusted.js").write_text(
         'import fs from "node:fs"; export default () => { fs.writeFileSync("trusted-loaded","yes"); };')
     master, slave = pty.openpty()
-    env = dict(os.environ, PI_CODING_AGENT_DIR=temp, PI_PACKAGE_DIR=temp, OPENROUTER_API_KEY="dummy",
+    env = dict(os.environ, HOME=temp, PI_CODING_AGENT_DIR=temp, PI_PACKAGE_DIR=temp, OPENROUTER_API_KEY="dummy",
                PI_OFFLINE="1", WAYLAND_DISPLAY="clipboard-fixture", PATH=temp + os.pathsep + os.environ["PATH"])
     proc = subprocess.Popen([sys.argv[1], "--no-session", "-e", str(extension), "first question"], env=env,
                             cwd=temp, stdin=slave, stdout=slave, stderr=slave)
@@ -253,7 +253,7 @@ module.exports = pi => {
         assert (root / "requests").read_bytes() == before
         # A broken models.json is reported on reload, not hidden behind "Reloaded".
         (root / "models.json").write_text('{"providers": {bad')
-        assert b"models.json error" in send("/reload", b"Reloaded")
+        assert b"models.json error" in send("/reload", b"models.json error")
         (root / "models.json").unlink()
         fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 80, 400, 0, 0))
         read_prompt()

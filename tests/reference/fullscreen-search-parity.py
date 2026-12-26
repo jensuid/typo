@@ -2,7 +2,7 @@
 """Deterministic PTY differential for fullscreen transcript search.
 
 Usage:
-  python3 tests/reference/fullscreen-search-parity.py /path/to/pi /path/to/pi-port
+  python3 tests/reference/fullscreen-search-parity.py /path/to/pi /path/to/typo
 
 Compares Pi 1.0.0 and the Rust port cell-for-cell while exercising the native
 fullscreen search path:

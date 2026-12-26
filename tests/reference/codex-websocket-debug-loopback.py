@@ -31,7 +31,7 @@ extension scenarios use the real clock.
 Usage:
     python3 tests/reference/codex-websocket-debug-loopback.py \
         --pi /tmp/pi-v100-darwin-reference/pi/pi \
-        --rust /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/pi-port \
+        --rust /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/typo \
         --upstream /tmp/pi-v100-tag-current
 """
 from __future__ import annotations
@@ -805,7 +805,7 @@ def check_observations(run: dict, label: str, failures: list[str]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pi", required=True, help="official Pi 1.0.0 binary")
-    parser.add_argument("--rust", required=True, help="pi-port binary")
+    parser.add_argument("--rust", required=True, help="typo binary")
     parser.add_argument("--upstream", required=True, help="Pi 1.0.0 source checkout")
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--rust-tests", type=Path, help="also run the pinned Vitest suite and mapped native regressions")

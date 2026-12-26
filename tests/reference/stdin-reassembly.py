@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paired PTY differential for production stdin reassembly: Pi 1.0.0 vs Rust port.
 
-Usage: python3 tests/reference/stdin-reassembly.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/stdin-reassembly.py /path/to/pi /path/to/typo
 
 Every case drives a real executable through a real PTY, so the bytes cross the
 production transport -> UTF-8 decode -> StdinBuffer -> key path and extension

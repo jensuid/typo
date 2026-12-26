@@ -50,11 +50,11 @@ validates, and binds provenance correctly.
 ```sh
 python3 -m unittest benchmarks.test_release benchmarks.test_verify_release  # 10 tests, OK
 python3 benchmarks/verify_release.py /tmp/pi-v100-darwin-reference/pi/pi \
-  /Users/dennison/develop/pi-port/target/release/pi-port \
+  /Users/dennison/develop/typo/target/release/typo \
   --candidate-revision 74acea4a22954981a0ab93d840508980b963b27d \
   --json /tmp/pi-release-gate.json   # PASS (2 warnings, below)
 python3 benchmarks/release.py /tmp/pi-v100-darwin-reference/pi/pi \
-  /Users/dennison/develop/pi-port/target/release/pi-port \
+  /Users/dennison/develop/typo/target/release/typo \
   --runs 3 --runs-heavy 2 --peak-rss \
   --candidate-revision 74acea4a22954981a0ab93d840508980b963b27d \
   --json /tmp/pi-release-validation.json
@@ -90,7 +90,7 @@ Gate warnings (pre-existing, owner review): candidate `--version` prints
 ## Source SHA on GitHub
 
 Start revision `74acea4a22954981a0ab93d840508980b963b27d` verified present
-on GitHub: `gh api repos/dennisonbertram/pi-port/commits/74acea4a…` returns
+on GitHub: `gh api repos/dennisonbertram/typo/commits/74acea4a…` returns
 that SHA ("test(packaging): verify packaged docs layouts at executable
 level"); the harness performs the same check and records
 `github_found=true`. At validation time `origin/main` (`ls-remote`) was
@@ -118,10 +118,10 @@ builds once from the integrated SHA, then, on one host with load ≪ cores:
 ```sh
 cargo build --locked --release
 python3 benchmarks/verify_release.py /tmp/pi-v100-darwin-reference/pi/pi \
-  target/release/pi-port --candidate-revision "$(git rev-parse HEAD)" \
+  target/release/typo --candidate-revision "$(git rev-parse HEAD)" \
   --strict --json /tmp/pi-release-manifest.json
 python3 benchmarks/release.py /tmp/pi-v100-darwin-reference/pi/pi \
-  target/release/pi-port --runs 11 --runs-heavy 5 --peak-rss \
+  target/release/typo --runs 11 --runs-heavy 5 --peak-rss \
   --candidate-revision "$(git rev-parse HEAD)" --require-github \
   --json /tmp/pi-release-benchmark.json
 ```

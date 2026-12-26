@@ -3,7 +3,7 @@
 
 Usage: python3 tests/reference/overlay-options-parity.py \
     /path/to/pinned/packages/tui/test/overlay-options.test.ts \
-    /path/to/pi /path/to/pi-port [--json PATH]
+    /path/to/pi /path/to/typo [--json PATH]
 
 The pinned suite drives TuiMainScreen in process: it shows StaticOverlay
 components with OverlayOptions (width, minWidth, maxHeight, anchor, row, col,
@@ -664,9 +664,9 @@ def main(argv):
             "or styled base content and a CursorTrackingTerminal. Each scenario here replays the "
             "same OverlayOptions through the public extension API (ctx.ui.custom with overlay:true "
             "and overlayOptions) inside a real PTY, once with the official Pi 1.0.0 binary and once "
-            "with pi-port, and compares the width passed to render(width), the handle's getBounds() "
+            "with typo, and compares the width passed to render(width), the handle's getBounds() "
             "row/col/width/height and the visible VT screen rows.",
-            "A case is verified only when pi-port's observations equal the translated suite "
+            "A case is verified only when typo's observations equal the translated suite "
             "assertions and the Pi run matched them first; otherwise the adapter reports the exact "
             "differing phase. 16 scenarios cover the 24 executable literals.",
             "The styled and OSC 8 cases install the upstream base lines through an extension "
@@ -677,8 +677,8 @@ def main(argv):
             "port's equivalent end state (cursor restored when the dialog terminal leaves) lives in "
             "src/terminal.rs::Terminal::leave.",
             "Reproduce with a dedicated Cargo target directory "
-            "(CARGO_TARGET_DIR=<queue>/target-S0a457733ca cargo build --locked --bin pi-port, then "
-            "pass that executable as {rust}); a queue-wide shared target can contain a pi-port "
+            "(CARGO_TARGET_DIR=<queue>/target-S0a457733ca cargo build --locked --bin typo, then "
+            "pass that executable as {rust}); a queue-wide shared target can contain a typo "
             "built from another worktree.",
         ],
     }

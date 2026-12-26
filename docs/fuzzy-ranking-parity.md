@@ -19,7 +19,7 @@ CARGO_BUILD_JOBS=2 \
 python3 tests/reference/fuzzy-parity.py \
   --pinned /tmp/pi-v100-tag-current \
   --pi /tmp/pi-v100-darwin-reference/pi/pi \
-  --rust-binary /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/pi-port
+  --rust-binary /Users/dennison/develop/pi-morph-queue-AUo9Ig/target/debug/typo
 ```
 
 The script runs the pinned Node test, the Rust `fuzzy::tests::upstream_*`
@@ -37,8 +37,8 @@ Final run:
 | total wall | 4.64 s |
 
 Cold setup in the shared queue target was measured separately: the first
-`cargo test --bin pi-port fuzzy` compile took 49.25 s; a later rebuild under
-contention from another queue job took 76.98 s. The debug `pi-port` executable
+`cargo test --bin typo fuzzy` compile took 49.25 s; a later rebuild under
+contention from another queue job took 76.98 s. The debug `typo` executable
 used by the differential script took 36.99 s to build after the source edits.
 The 0.34 s above is the warm test run after that compile. The executable
 comparison itself compiles nothing.
@@ -105,7 +105,7 @@ Filter sums, including slash tokenization:
 The script writes an isolated `models.json` containing models `a_p_p`, `app`,
 `application`, `x-123beta`, and `beta123`, then runs both
 `pi --offline --list-models <query>` and
-`pi-port --offline --list-models <query>` with a temporary `HOME` and
+`typo --offline --list-models <query>` with a temporary `HOME` and
 `PI_CODING_AGENT_DIR`. Standard output matched exactly (trailing spaces
 ignored) for:
 

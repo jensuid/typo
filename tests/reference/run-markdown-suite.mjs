@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const script = fileURLToPath(import.meta.url);
 const reporter = fileURLToPath(new URL("./markdown-reporter.mjs", import.meta.url));
-const STATE_KEY = "pi-port.markdown-suite";
+const STATE_KEY = "typo.markdown-suite";
 const SPECIFIER = "../src/components/markdown.ts";
 const ADAPTER = "interactive::markdown::upstream::upstream_suite_adapter";
 const EVIDENCE = "src/interactive/markdown/upstream.rs::upstream_suite_adapter";

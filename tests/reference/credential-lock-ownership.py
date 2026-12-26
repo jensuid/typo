@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Auth.json directory-lock ownership and takeover interop.
 
-Usage: python3 credential-lock-ownership.py /path/to/pi /path/to/pi-port
+Usage: python3 credential-lock-ownership.py /path/to/pi /path/to/typo
 
 All profiles are throwaway HOME/PI_CODING_AGENT_DIR trees with one synthetic
 `fixture` radius provider. The gateway is a loopback ThreadingHTTPServer; no

@@ -1,6 +1,6 @@
 # Pi 1.0.0 documentation in the Rust CLI
 
-The system prompt names the upstream README, documentation and examples. Login help uses the same package directory for `docs/providers.md` and `docs/models.md`.
+The system prompt names the upstream README, documentation and examples. Login help uses the same package directory for `docs/providers.md` and `docs/models.md`. The upstream filenames it names (`docs/extensions.md`, `docs/codemode.md`, `docs/themes.md`, …) come from Pi's release payload and are staged into release archives; this repository keeps its own documentation set under `docs/`.
 
 | Installation | Package directory |
 | --- | --- |
@@ -16,7 +16,7 @@ The release workflow stages the pinned Pi payload, the project README and both l
 Run the executable comparison using the official standalone Pi installation and the Rust binary.
 
 ```sh
-python3 tests/reference/package-docs.py /path/to/pi /path/to/pi-port
+python3 tests/reference/package-docs.py /path/to/pi /path/to/typo
 ```
 
 The fixture captures the system message from a real session and checks login help. It also copies each executable in turn to the same empty directory and runs both from the same working directory. This makes the complete prompt comparable after normalizing the product name. It reports the raw UTF-16 length and Pi’s token estimate, rounded up at one token per four UTF-16 code units. The executable path and working directory affect the raw counts.

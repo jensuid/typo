@@ -11,7 +11,7 @@ implementations pass the exact upstream assertions on the same wire fixture.
 Usage:
   python3 tests/reference/stream-suite-loopback.py \
     --upstream /path/to/built/pinned/pi \
-    --pi /path/to/pi --rust target/debug/pi-port \
+    --pi /path/to/pi --rust target/debug/typo \
     --suite packages/ai/test/stream.test.ts
 
 Set --write-report to (re)generate tests/reference/upstream-suites/S3a041b9ce4.json.

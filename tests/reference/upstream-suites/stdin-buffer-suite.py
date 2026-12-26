@@ -163,8 +163,8 @@ def main():
     parser.add_argument("--upstream", required=True, type=Path, help="built pinned checkout")
     parser.add_argument("--repo", type=Path, default=Path("."), help="Rust checkout")
     parser.add_argument("--pi", type=Path, help="official Pi executable (recorded, not run)")
-    parser.add_argument("--rust-tests", required=True, type=Path, help="compiled pi-port test binary")
-    parser.add_argument("--rust-bin", type=Path, help="pi-port executable for the paired PTY cases")
+    parser.add_argument("--rust-tests", required=True, type=Path, help="compiled typo test binary")
+    parser.add_argument("--rust-bin", type=Path, help="typo executable for the paired PTY cases")
     parser.add_argument(
         "--pty",
         action="store_true",
@@ -388,7 +388,7 @@ def main():
                 "ran": True,
                 "command": (
                     "python3 tests/reference/stdin-reassembly.py "
-                    "<official-pi> <pi-port-binary>"
+                    "<official-pi> <typo-binary>"
                 ),
                 "seconds": pty_seconds,
                 "mismatches": pty_data["mismatches"],
@@ -408,7 +408,7 @@ def main():
                         "status": "verified" if ok else "divergent",
                         "evidence": f"tests/reference/stdin-reassembly.py::{case['case']}",
                         "check": (
-                            "official Pi and pi-port, launched in isolated PTYs, "
+                            "official Pi and typo, launched in isolated PTYs, "
                             "agree on the captured input text or record the same "
                             "EOF exit; expected="
                             + json.dumps(case.get("expected", case.get("ok")))
@@ -430,7 +430,7 @@ def main():
             ]
             result, seconds = run(command, repo)
             regression_block["scripts"][name] = {
-                "command": f"python3 tests/reference/{name} <official-pi> <pi-port-binary>",
+                "command": f"python3 tests/reference/{name} <official-pi> <typo-binary>",
                 "seconds": seconds,
                 "exit": result.returncode,
                 "status": "pass" if result.returncode == 0 else "fail",
@@ -444,7 +444,7 @@ def main():
         "command": (
             "python3 tests/reference/upstream-suites/stdin-buffer-suite.py "
             "--upstream <built-pinned-checkout> --repo . --pi <official-pi> "
-            "--rust-tests <pi-port-test-binary> "
+            "--rust-tests <typo-test-binary> "
             f"--output target/upstream-suites/{LABEL}.json"
         ),
         "seconds": total_seconds,
@@ -485,7 +485,7 @@ def main():
         },
         "rust_unit": {
             "command": (
-                "<pi-port-test-binary> "
+                "<typo-test-binary> "
                 "stdin_buffer::tests::escape_timeout_matches_pi_environment_resolution "
                 "--exact --nocapture"
             ),

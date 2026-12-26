@@ -9,7 +9,7 @@ Same fixture package run against official Pi 1.0.0
 [extension-package-parity.py](../tests/reference/extension-package-parity.py):
 
 ```sh
-python3 tests/reference/extension-package-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
+python3 tests/reference/extension-package-parity.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
 # RESULT: PASS
 ```
 
@@ -61,7 +61,7 @@ malformed-manifest case so this upstream crash does not mask other cases.
 | Command | Result |
 | --- | --- |
 | `cargo build --locked` | ok after the two base toolchain fixes below |
-| `python3 tests/reference/extension-package-parity.py <pi> target/debug/pi-port` | **PASS** |
+| `python3 tests/reference/extension-package-parity.py <pi> target/debug/typo` | **PASS** |
 | `cargo test --locked --test packages` | 9 passed |
 | `cargo test --locked --test resources` | 66 passed |
 | `cargo test --locked --test events` | 124 passed |

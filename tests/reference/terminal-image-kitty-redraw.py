@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pty_cells import Pty, base_env  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_RUST = ROOT / "target/debug/pi-port"
+DEFAULT_RUST = ROOT / "target/debug/typo"
 DEFAULT_UPSTREAM = Path(
     os.environ.get("PI_UPSTREAM", "/tmp/pi-v100-darwin-reference/pi/pi")
 )

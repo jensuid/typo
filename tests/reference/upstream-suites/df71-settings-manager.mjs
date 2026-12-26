@@ -1,6 +1,6 @@
 // Runs Pi 1.0.0's unmodified settings-manager suite twice:
 //   1. against the upstream TypeScript implementation (oracle)
-//   2. against a synchronous proxy to the SettingsManager exported by pi-port's
+//   2. against a synchronous proxy to the SettingsManager exported by typo's
 //      real extension host (Rust-backed entry point)
 // The copy changes only the SettingsManager import line and appends a test hook.
 import assert from "node:assert/strict";
@@ -13,7 +13,7 @@ import {fileURLToPath} from "node:url";
 
 const [upstream, vitest, rust, pi] = process.argv.slice(2);
 if (!upstream || !vitest || !rust || !pi) {
-	console.error("usage: df71-settings-manager.mjs <pi-source-root> <vitest-bin> <pi-port-bin> <official-pi-bin>");
+	console.error("usage: df71-settings-manager.mjs <pi-source-root> <vitest-bin> <typo-bin> <official-pi-bin>");
 	process.exit(2);
 }
 const suiteDir = join(upstream, "packages/coding-agent");

@@ -102,7 +102,7 @@ def setup(root, scenario, url):
 def clean(text, root):
     for prefix in (str(root.resolve()), str(root)):
         text = text.replace(prefix, "<ROOT>")
-    return text.replace("pi-port", "pi")
+    return text.replace("Typo", "pi").replace("typo", "pi")
 
 
 def errors(text):

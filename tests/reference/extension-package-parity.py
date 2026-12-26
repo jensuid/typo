@@ -7,7 +7,7 @@ Covers: install/list/update/remove (user+project scope), trust gating,
 discovery (extensions/prompts/skills via RPC get_commands), extension
 lifecycle hooks + command handler + session effect (RPC prompt), and
 error surfaces. Outputs are normalized for temp-root paths and the
-product name (pi vs pi-port). No network/provider: RPC commands only.
+product name (pi vs typo). No network/provider: RPC commands only.
 """
 import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -46,7 +46,7 @@ def stage(root: Path):
     return pkg
 
 def norm(text, root):
-    return (text.replace(str(root), "<ROOT>").replace("pi-port", "pi")
+    return (text.replace(str(root), "<ROOT>").replace("Typo", "pi").replace("typo", "pi")
             .replace("/pi ", "/pi ").strip())
 
 def run(binary, root, args, inp=None, cwd=None, extra_env=None):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PTY differential: user-bash cancellation around fork/exit, Pi vs Rust port.
 
-Usage: python3 tests/reference/user-bash-cancel.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/user-bash-cancel.py /path/to/pi /path/to/typo
 
 Runs both binaries in regular and fullscreen TUI modes with a real PTY and an
 isolated agent directory, then compares:

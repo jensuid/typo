@@ -2,7 +2,8 @@
 
 Pi 1.0.0 renders tool-result images as inline Kitty or iTerm2 images and falls
 back to a text indicator when the terminal cannot show them. The Rust port
-implements both encoders natively and mirrors the same rendering path for
+implements both encoders natively, adds a truecolor half-block fallback when
+no native protocol is available, and mirrors the same rendering path for
 extensions. This document describes the observable behavior and where each
 piece is wired.
 
@@ -26,9 +27,11 @@ is applied after the environment settings, so it takes precedence over
 `configure_from_settings` in [src/terminal_image.rs](../src/terminal_image.rs).
 
 The official `/settings` selector does **not** expose a protocol, true-color,
-or hyperlink row. It exposes `show-images` and `image-width`; those two are
-applied live. Protocol/true-color/hyperlink changes are picked up from stored
-settings on startup or reload.
+or hyperlink row. It exposes `show-images` and `image-width` when the active
+terminal reports a usable image protocol (Kitty in either mode; iTerm2 only in
+regular mode), and applies them live. Without a usable protocol `/settings`
+hides those two rows. Protocol/true-color/hyperlink changes are picked up from
+stored settings on startup or reload.
 
 ## Local media cards
 
@@ -83,14 +86,19 @@ image handling in `Images`:
   last reserved row and, for multi-row images, leaves one additional empty row
   so the following transcript line cannot overwrite the image.
 - `decorate` appends image rows when the protocol is usable, otherwise appends
-  the fallback. It is called from the native `tool_result` renderer and from
-  the saved/live extension-renderer paths. The fallback is only appended when
-  the renderer output does not already contain it.
+  truecolor half-block rows when available or Pi's text fallback. It is called
+  from the native `tool_result` renderer and from the saved/live
+  extension-renderer paths. The fallback is only appended when the renderer
+  output does not already contain it.
 
-Fallbacks are therefore shown when images are disabled, when the terminal has
-no image protocol, and for iTerm2 in fullscreen mode. They are not inserted
-next to a successful Kitty/iTerm2 placement. Fallback text is valid for both
-regular and fullscreen mode.
+With no native protocol, the transcript decodes images and paints truecolor
+half blocks when images are enabled, the terminal reports truecolor, and the
+available width is at least 12 cells. Pi's text fallback is used otherwise:
+when images are disabled, when the terminal has no image protocol and no
+truecolor half-block path is available (`NO_COLOR`, narrow terminal, or
+undecodable bytes), and for iTerm2 in fullscreen mode. Fallbacks are not
+inserted next to a successful Kitty/iTerm2 placement or half-block rendering.
+Fallback text is valid for both regular and fullscreen mode.
 
 `render_tool_image` caches encoded rows by identity, width, protocol, mime,
 payload hash, and maximum cell width. That mirrors Pi's `Image.render(width)`
@@ -187,7 +195,7 @@ True-PTY differential:
 ```bash
 python3 tests/reference/terminal-image-pty.py \
   /path/to/pinned/pi/packages/coding-agent/dist/cli.js \
-  target/debug/pi-port
+  target/debug/typo
 ```
 
 The eight scenarios cover Kitty and iTerm2 in regular and fullscreen mode,
@@ -199,7 +207,7 @@ Raw Kitty lifetime differential:
 
 ```bash
 python3 tests/reference/terminal-image-kitty-redraw.py \
-  /path/to/pinned/pi/pi target/debug/pi-port
+  /path/to/pinned/pi/pi target/debug/typo
 ```
 
 This launches each executable in a fullscreen Kitty PTY with two tool results
@@ -214,9 +222,9 @@ intentionally does not require byte-identical terminal layout.
 Rust unit tests:
 
 ```bash
-cargo test --bin pi-port interactive::transcript::tests
-cargo test --bin pi-port terminal_image::
-cargo test --bin pi-port editor_viewport::tests
+cargo test --bin typo interactive::transcript::tests
+cargo test --bin typo terminal_image::
+cargo test --bin typo editor_viewport::tests
 ```
 
 The transcript regressions cover fallback-only behavior, Kitty's reserved

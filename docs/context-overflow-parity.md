@@ -2,7 +2,7 @@
 
 Scope: the pinned `packages/ai/test/context-overflow.test.ts` suite at Pi
 1.0.0 (`a13d35a742c6ef8462812a28fbe1d8c8b7431c32`), replayed through the
-official Pi binary and the Rust `pi-port` extension host. Loopback work uses
+official Pi binary and the Rust `typo` extension host. Loopback work uses
 only synthetic credentials (`apiKey: "fixture"` against `127.0.0.1`). No live
 provider was contacted. Upstream credit: Pi by Mario Zechner and the Pi
 contributors (MIT).
@@ -14,7 +14,7 @@ contributors (MIT).
 | Unmodified credential-free Vitest run | 35 skipped registrations (32 literals, 3 generated OAuth rows) |
 | Replayed registrations | 32 literals + 3 generated = 35 |
 | Pi 1.0.0 assertions | 35/35 pass |
-| Rust `pi-port` assertions | 35/35 pass |
+| Rust `typo` assertions | 35/35 pass |
 | Provider requests | 35 Pi + 35 Rust, one per case |
 | Live upstream verdicts | All 35 open pending a real provider or model daemon |
 | Loopback comparisons | 35 matched, including stop reason, usage and classification |
@@ -33,7 +33,7 @@ status. A skip is never counted as a pass.
 python3 tests/reference/context-overflow-suite.py \
   --upstream "$PI_UPSTREAM" \
   --pi /tmp/pi-v100-darwin-reference/pi/pi \
-  --rust target/debug/pi-port
+  --rust target/debug/typo
 ```
 
 Add `--write-report` to regenerate the committed report. The adapter keeps the
@@ -97,7 +97,7 @@ Verification:
 * [`src/compaction.rs`](../src/compaction.rs) `overflow_tests` pins the native
   detector used by `Agent::check_threshold`/`Agent::recover_overflow` to the
   same 30 provider-shaped error strings and the z.ai/Xiaomi usage vectors.
-  `cargo test --bin pi-port overflow_tests` passes 24 tests.
+  `cargo test --bin typo overflow_tests` passes 24 tests.
 
 ## Still open
 

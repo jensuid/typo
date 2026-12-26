@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Session storage parity differential (assignment B2).
 
-Usage: python3 tests/reference/session-storage.py /path/to/pi-v1.0.0 /path/to/pi-port
+Usage: python3 tests/reference/session-storage.py /path/to/pi-v1.0.0 /path/to/typo
 
 Compares observable session-file behavior without contacting a provider:
 Empty-prompt replay triggers startup and session migrations. Export skips startup

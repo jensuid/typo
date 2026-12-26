@@ -24,7 +24,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", required=True, type=Path, help="pinned Pi checkout")
     parser.add_argument("--suite", type=Path, help="path to markdown.test.ts (default: upstream suite)")
-    parser.add_argument("--rust-tests", required=True, type=Path, help="compiled pi-port test binary")
+    parser.add_argument("--rust-tests", required=True, type=Path, help="compiled typo test binary")
     parser.add_argument("--output", type=Path, help="explicitly regenerate the case receipt")
     parser.add_argument("--result", type=Path, help="write the raw runner result here")
     args = parser.parse_args()

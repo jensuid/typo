@@ -14,7 +14,7 @@ assertion.  This adapter keeps each original test body (including both
   environment and OAuth helpers the suite already reads.
 
 The transformed suite runs once under the official Pi 1.0.0 binary and once
-under the Rust `pi-port` extension host.  A case is `verified` only when the
+under the Rust `typo` extension host.  A case is `verified` only when the
 original assertions pass in both implementations and the provider requests
 show the same orphaned-tool-call repair on the wire.  No live provider is
 contacted.  The unmodified credential-gated Vitest run is recorded separately
@@ -24,7 +24,7 @@ Usage:
   python3 tests/reference/tool-call-without-result-suite.py \
     --upstream /path/to/built/pinned/pi \
     --pi /tmp/pi-v100-darwin-reference/pi/pi \
-    --rust /path/to/target/debug/pi-port
+    --rust /path/to/target/debug/typo
 
 Pass --write-report to regenerate tests/reference/upstream-suites/S2bace0b2c8.json.
 """

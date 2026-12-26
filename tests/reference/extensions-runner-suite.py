@@ -406,7 +406,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--upstream", required=True, type=Path)
     parser.add_argument("--suite", type=Path)
-    parser.add_argument("--rust", type=Path, default=ROOT / "target/debug/pi-port")
+    parser.add_argument("--rust", type=Path, default=ROOT / "target/debug/typo")
     parser.add_argument("--rust-tests", type=Path)
     parser.add_argument("--pi", type=Path)
     parser.add_argument("--out", type=Path, default=Path(tempfile.mktemp(prefix="pi-ext-runner-suite-", suffix=".json")))
@@ -444,7 +444,7 @@ def main() -> int:
     shortcut_checks: dict[str, str] = {}
     if not args.skip_shortcut_tests:
         command = ([args.rust_tests, "keybindings::extension_shortcut_tests", "--nocapture"]
-                   if args.rust_tests else ["cargo", "test", "--locked", "--bin", "pi-port",
+                   if args.rust_tests else ["cargo", "test", "--locked", "--bin", "typo",
                                             "keybindings::extension_shortcut_tests", "--", "--nocapture"])
         shortcut = subprocess.run(
             command,
@@ -543,7 +543,7 @@ def main() -> int:
             "--check", "tests/reference/upstream-suites/S1aaa1f91e0.json",
             "--pi", "{pi}",
         ],
-        "command": "python3 tests/reference/extensions-runner-suite.py --upstream <pin> --suite <suite> --rust <pi-port>",
+        "command": "python3 tests/reference/extensions-runner-suite.py --upstream <pin> --suite <suite> --rust <typo>",
         "seconds": round(time.monotonic() - started, 2),
         "summary": {
             "literal_cases": len(cases),
@@ -561,7 +561,7 @@ def main() -> int:
         "checks": [
             {"name": "oracle", "argv": ["node", "../../node_modules/vitest/vitest.mjs", "run", "{suite}", "--reporter=verbose", "--reporter=json"], "result": "55 passed"},
             {"name": "extension host", "argv": ["node", "tests/reference/extensions-runner-host.mjs", "--out", "<tmp>"], "result": f"{sum(1 for c in host_data['cases'].values() if c.get('ok'))} scenarios passed"},
-            {"name": "keybindings", "argv": ["cargo", "test", "--locked", "--bin", "pi-port", "keybindings::extension_shortcut_tests"], "result": f"{len(shortcut_checks)} tests passed"},
+            {"name": "keybindings", "argv": ["cargo", "test", "--locked", "--bin", "typo", "keybindings::extension_shortcut_tests"], "result": f"{len(shortcut_checks)} tests passed"},
             {"name": "rpc boundary", "argv": ["{rust}", "--offline", "--mode", "rpc"], "result": f"{len(boundary)} scenarios passed"},
             {"name": "rpc fork", "argv": ["{rust}", "--offline", "--mode", "rpc"], "result": fork["status"]},
         ],

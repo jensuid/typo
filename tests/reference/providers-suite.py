@@ -146,7 +146,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True, help="built pinned Pi checkout")
     parser.add_argument("--pi", type=Path, required=True, help="official Pi 1.0.0 executable")
-    parser.add_argument("--rust", type=Path, required=True, help="built Rust pi-port executable")
+    parser.add_argument("--rust", type=Path, required=True, help="built Rust typo executable")
     parser.add_argument("--write-report", action="store_true")
     parser.add_argument("--observations", type=Path, help="write raw per-host rows here")
     parser.add_argument("--timeout", type=int, default=180)

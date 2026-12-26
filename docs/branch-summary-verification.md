@@ -67,7 +67,7 @@ Pi's source. No case drives that failure.
 cargo build --release --locked
 for group in summarization extensions related compaction; do
   python3 tests/reference/branch-summaries.py /tmp/pi-v100-darwin-reference/pi/pi \
-    target/release/pi-port "$group"
+    target/release/typo "$group"
 done
 python3 tests/reference/run-reviewed-suites.py --candidate S3a0e421904 S05ab478618 \
   --upstream /tmp/pi-v100-tag-current --pi /tmp/pi-v100-darwin-reference/pi/pi \

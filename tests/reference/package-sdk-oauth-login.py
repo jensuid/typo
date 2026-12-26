@@ -926,7 +926,7 @@ def scrub(value):
 
 
 def norm(text, root):
-    return text.replace(str(root), "<ROOT>").replace("pi-port", "pi")
+    return text.replace(str(root), "<ROOT>").replace("Typo", "pi").replace("typo", "pi")
 
 
 def run(binary, root, group, timeout=240):

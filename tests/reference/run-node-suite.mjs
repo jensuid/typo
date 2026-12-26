@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const script = fileURLToPath(import.meta.url);
-const stateKey = Symbol.for("pi-port.upstream-suite");
+const stateKey = Symbol.for("typo.upstream-suite");
 
 async function install(config) {
     const cases = new AsyncLocalStorage();
@@ -103,7 +103,7 @@ async function install(config) {
             return next(specifier, context);
         },
         load(url, context, next) {
-            const binding = 'const state = globalThis[Symbol.for("pi-port.upstream-suite")];\n';
+            const binding = 'const state = globalThis[Symbol.for("typo.upstream-suite")];\n';
             if (url === "pi-suite:test") {
                 return { shortCircuit: true, format: "module", source: binding +
                     'import * as nt from "node:test"; export * from "node:test";\n' +

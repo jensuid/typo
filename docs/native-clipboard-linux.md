@@ -86,7 +86,7 @@ semantics.
 ## Existing Rust tests
 
 ```sh
-CARGO_TARGET_DIR=/tmp/pi-target-df92 cargo test --locked --bin pi-port clipboard
+CARGO_TARGET_DIR=/tmp/pi-target-df92 cargo test --locked --bin typo clipboard
 ```
 
 covers the clipboard image/text decision logic and the native module unit tests

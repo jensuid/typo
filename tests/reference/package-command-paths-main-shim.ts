@@ -35,12 +35,12 @@ function run(args: string[]): Promise<void> {
 			reject(error);
 		});
 		child.on("close", (code) => {
-			// The Rust binary is deliberately named pi-port. The pinned assertions
+			// The Rust binary is deliberately named typo. The pinned assertions
 			// use Pi's public name in help/error text.
 			const emit = (text: string, sink: (line: string) => void) => {
 				const lines = text.replaceAll("\r\n", "\n").split("\n");
 				if (lines.at(-1) === "") lines.pop();
-				for (const line of lines) sink(line.replace(/\bpi-port\b/g, "pi"));
+				for (const line of lines) sink(line.replace(/\btypo\b/g, "pi"));
 			};
 			record({ args, code, stdout: out.slice(0, 4000), stderr: err.slice(0, 4000) });
 			emit(out, (line) => console.log(line));

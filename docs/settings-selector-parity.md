@@ -4,8 +4,8 @@ The comparison runs the Rust and official Pi 1.0.0 selectors in fresh PTYs with 
 
 ```sh
 cargo build --locked
-python3 tests/reference/settings-selector-parity.py --port "$PWD/target/debug/pi-port" --pi "$PI_BINARY"
-python3 tests/reference/fullscreen-mouse-parity.py "$PI_BINARY" "$PWD/target/debug/pi-port"
+python3 tests/reference/settings-selector-parity.py --port "$PWD/target/debug/typo" --pi "$PI_BINARY"
+python3 tests/reference/fullscreen-mouse-parity.py "$PI_BINARY" "$PWD/target/debug/typo"
 ```
 
 ## Exposed rows
@@ -20,13 +20,13 @@ The Typo menu shows `true` and `false` as `on` and `off`; the file still holds t
 | Label | JSON path | Values (default) | Effect |
 | --- | --- | --- | --- |
 | Auto-compact | `compaction.enabled` | `true`, `false` (`true`) | Immediately updates compaction enablement through `EnabledSetting`; next turn uses it. |
-| Show images | `terminal.showImages` | `true`, `false` (`true`) | Immediately updates the `showImages` value passed to image-aware tool/extension renderers. The native transcript does not paint inline images, so this is a compatibility metadata control rather than a native image view toggle. Only shown when the terminal reports image support. |
+| Show images | `terminal.showImages` | `true`, `false` (`true`) | Immediately updates inline transcript images and the `showImages` value passed to image-aware tool/extension renderers. Images render with the active terminal protocol (or truecolor half blocks when no protocol is available) and fall back to Pi's text indicator when disabled or unsupported. Only shown when the terminal reports image support. |
 | Image width | `terminal.imageWidthCells` | `60`, `80`, `120` (`60`, floored at `1` on load) | Immediately updates the `imageWidthCells` value passed to image-aware tool/extension renderers. Only shown when the terminal reports image support. |
 | Auto-resize images | `images.autoResize` | `true`, `false` (`true`) | Immediately updates image resize behaviour for subsequent image sends. |
 | Block images | `images.blockImages` | `true`, `false` (`false`) | Immediately prevents/allows image content being sent to providers. |
 | Skill commands | `enableSkillCommands` | `true`, `false` (`true`) | Immediately updates skill-command registration for the current session. |
 | Show hardware cursor | `showHardwareCursor` | `true`, `false` (`false`, `PI_HARDWARE_CURSOR=1` at startup) | Next render; every frame still parks the caret on the input cell, then shows or hides the terminal cursor (`?25h`/`?25l`) like upstream. |
-| Editor padding | `editorPaddingX` | `0`, `1`, `2`, `3` (`0`) | Next render; the editor is reconfigured before the next prompt. |
+| Editor padding | `editorPaddingX` | `0`, `1`, `2`, `3` (`1`) | Next render; the editor is reconfigured before the next prompt. |
 | Output padding | `outputPad` | `0`, `1` (`1`) | Next render/redraw of user, assistant, and thinking output. |
 | Autocomplete max items | `autocompleteMaxVisible` | `3`, `5`, `7`, `10`, `15`, `20` (`5`, clamped `3..=20` on load) | Next render; the completion menu reads it before the next prompt. |
 | Clear on shrink | `terminal.clearOnShrink` | `true`, `false` (`false`, `PI_CLEAR_ON_SHRINK=1` at startup) | The value persists. The renderer currently clears its prompt region on every frame. A comparison of conditional full redraws and active overlays remains open. |
@@ -79,10 +79,9 @@ These Pi controls still require implementation and verification.
 | Pi control | Why absent |
 | --- | --- |
 | Mermaid rendering | No Mermaid renderer in the native transcript. |
-| Cache-miss notices | No cache-miss notice UI. |
-| Collapse changelog | No changelog auto-display/collapse state to control. |
-| Install telemetry | Native build has no install telemetry or update-install prompt. |
-| Warnings toggles | Pi's only warning is for Anthropic subscription auth, which Typo does not offer. A saved `warnings.anthropicExtraUsage` key is ignored. |
+| Anthropic usage warning | Pi's warning is for Anthropic subscription auth, which Typo does not offer. A saved `warnings.anthropicExtraUsage` key is ignored. |
+
+Cache-miss notices (`showCacheMissNotices`), collapse-changelog (`collapseChangelog`) and install-telemetry (`enableInstallTelemetry`, a stored no-op here) rows are exposed by `/settings` above.
 
 ## Fullscreen mouse controls
 
@@ -141,5 +140,5 @@ checks preview colors, Apply, Cancel, restart, wrapping an 18-entry list, and sw
 
 ```sh
 python3 tests/reference/theme-automatic-parity.py \
-    --port "$PWD/target/debug/pi-port" --pi "$PI_BINARY"
+    --port "$PWD/target/debug/typo" --pi "$PI_BINARY"
 ```

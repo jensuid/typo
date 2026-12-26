@@ -129,7 +129,7 @@ Result: 670 passed, 43 failed, 2 ignored (live OpenRouter, opt-in).
   gate; the CI matrix runs them on a native `macos-15` runner.
 
 Reference sanity: `/tmp/pi-v100-darwin-reference/pi/pi --version` prints
-`1.0.0`; the locally built `pi-port --version` prints `0.1.0` (crate
+`1.0.0`; the locally built `typo --version` prints `0.1.0` (crate
 version, expected).
 
 ### Linux x86-64 and Linux arm64
@@ -243,7 +243,7 @@ These remain open until a person runs the checklist below in a real
 Windows terminal and records the terminal and shell used. The separate
 ConPTY workflow (`windows-conpty.yml`, below) now drives the interactive
 editor's startup, typing, paste, resize, Ctrl+C, and console-mode
-restoration against `pi-port.exe`. It does not replace the physical
+restoration against `typo.exe`. It does not replace the physical
 keyboard, clipboard, window-drag, or foreground-shell checks.
 
 #### Prioritized native-Windows checklist
@@ -336,7 +336,7 @@ Reproducible Windows coverage that no longer needs a Windows runner:
   empty-value skip from upstream `getShellConfig`.
 
 Checks run (shared warm target, no cold build):
-`cargo test --locked --bin pi-port` — 219 passed on macOS arm64.
+`cargo test --locked --bin typo` — 219 passed on macOS arm64.
 The filtered Windows set (7 tests above plus shell-drive, home, and
 legacy-WSL cases) passes. Native Windows, interactive Ctrl+C / paste /
 resize / restoration, extension acknowledgment in a real terminal, and
@@ -355,7 +355,7 @@ Added files:
 
 - `tests/windows/conpty_driver.py` — creates a Windows pseudoconsole with
   `CreatePseudoConsole`, starts a small Python probe on it with
-  `PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`, and drives the real `pi-port.exe`
+  `PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`, and drives the real `typo.exe`
   through that console. Input is injected as synthesized console key events
   via the probe, because ConPTY's VT input parser consumes bracketed-paste
   markers; resize uses `ResizePseudoConsole` and output is observed from the
@@ -375,7 +375,7 @@ Added files:
   This makes restoration of console input/output modes directly observable
   after the editor exits.
 - `.github/workflows/windows-conpty.yml` — `workflow_dispatch` only,
-  `windows-2025`/X64, builds `target/release/pi-port.exe`, runs the driver
+  `windows-2025`/X64, builds `target/release/typo.exe`, runs the driver
   self-test and driver, and uploads the JSON report plus raw ConPTY logs.
   Optional input `reference_path` supplies an official Pi executable for the
   differential comparison.
@@ -405,7 +405,7 @@ Local, safe verification on the macOS host (no native Windows execution):
 ```sh
 python3 -m py_compile tests/windows/conpty_driver.py tests/windows/console_mode_probe.py
 python3 tests/windows/conpty_driver.py --selftest
-python3 tests/windows/conpty_driver.py --dry-run --exe target/debug/pi-port.exe
+python3 tests/windows/conpty_driver.py --dry-run --exe target/debug/typo.exe
 ```
 
 Results: `py_compile` passed; self-test 23/23 passed; dry run printed the

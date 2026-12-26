@@ -13,7 +13,7 @@ Usage:
   python3 tests/reference/tui-input-sdk.py \
     --upstream /tmp/pi-v100-tag-current \
     --pi /tmp/pi-v100-darwin-reference/pi/pi \
-    --rust target/debug/pi-port [--write-report] [--skip-dialogs]
+    --rust target/debug/typo [--write-report] [--skip-dialogs]
 """
 from __future__ import annotations
 
@@ -256,7 +256,7 @@ DEPENDENCIES = {
     "word-navigation": "src/extensions/render-components.mjs::findWordBackward/findWordForward",
     "render": "src/extensions/render-components.mjs::Input.render + vendor/pi-tui/text.mjs::visibleWidth/sliceByColumn/truncateToWidth",
     "key-decoding": "vendor/pi-tui/keys.mjs::matchesKey/decodeKittyPrintable",
-    "keybindings": "src/extensions/custom-ui.mjs::createKeybindings via globalThis[Symbol.for('pi-port.select-keybindings')]",
+    "keybindings": "src/extensions/custom-ui.mjs::createKeybindings via globalThis[Symbol.for('typo.select-keybindings')]",
     "paste": "src/extensions/render-components.mjs::Input.handleInput/handlePaste",
 }
 
@@ -457,10 +457,10 @@ def main():
                 "The oracle is the unmodified pinned suite: node --test --test-reporter=tap reports 36 literal cases, all passing with no skips or todo entries.",
                 "All 36 cases are replayed unchanged except for import specifiers; new Input() is the public class exported by the host's @earendil-works/pi-tui module.",
                 "The component is a line-for-line port of packages/tui/src/components/input.ts. KillRing, UndoStack and word navigation are private helpers in the same module; width and key helpers reuse the existing vendor/pi-tui/text.mjs and vendor/pi-tui/keys.mjs.",
-                "Input reads the host's shared keybinding manager installed at globalThis[Symbol.for('pi-port.select-keybindings')]. 17 customized-key probes override submit, cancel and every editor action, proving no control bytes are hardcoded.",
+                "Input reads the host's shared keybinding manager installed at globalThis[Symbol.for('typo.select-keybindings')]. 17 customized-key probes override submit, cancel and every editor action, proving no control bytes are hardcoded.",
                 "Three extra probes cover Kitty CSI-u printable input, buffered bracketed paste across chunks, and the focus cursor marker.",
                 "Dialog evidence is supplemental: the prior ctx.ui.input probe set is replayed through the native dialog entry point in regular and fullscreen modes. It is not used to claim the three Input.render cases; those are verified directly against public Input above.",
-                "Build with an isolated CARGO_TARGET_DIR=<queue>/target/DF49-public-input; a queue-wide shared target can contain a pi-port built from another worktree.",
+                "Build with an isolated CARGO_TARGET_DIR=<queue>/target/DF49-public-input; a queue-wide shared target can contain a typo built from another worktree.",
                 "No edits to main; the runtime change and this evidence live only on the assignment branch.",
             ],
             "generated_cases": [],

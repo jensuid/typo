@@ -486,9 +486,9 @@ def main():
     report_path = Path(args.report) if args.report else None
     cases_path = repo / "tests/fixtures/model-resolver-cases.json"
     target = Path(os.environ.get("CARGO_TARGET_DIR", repo / "target"))
-    rust = args.rust_binary.resolve() if args.rust_binary else target / "debug/pi-port"
+    rust = args.rust_binary.resolve() if args.rust_binary else target / "debug/typo"
     if not rust.exists() and not args.rust_binary:
-        rust = repo / "target/debug/pi-port"
+        rust = repo / "target/debug/typo"
     for path, label in [
         (upstream, "upstream checkout"),
         (official, "pinned executable"),
@@ -540,7 +540,7 @@ def main():
         if args.rust_test_binary:
             command = [str(args.rust_test_binary.resolve()), *rust_args]
         else:
-            command = ["cargo", "test", "--locked", "--bin", "pi-port", rust_args[0], "--", *rust_args[1:]]
+            command = ["cargo", "test", "--locked", "--bin", "typo", rust_args[0], "--", *rust_args[1:]]
         rust_test = run(command, repo, 300)
         rust_seconds = time.monotonic() - suite_start
         rust_results = rust_marker_results(rust_test.stdout)

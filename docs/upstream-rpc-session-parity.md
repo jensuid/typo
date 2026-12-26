@@ -117,6 +117,6 @@ cargo test --locked --test rpc rpc_fork_past_compaction_boundary_label_keeps_fir
 # Upstream oracle (pinned tree; needs built dist for session-manager suites — U1 gap)
 ./node_modules/.bin/vitest --run packages/coding-agent/test/rpc.test.ts packages/coding-agent/test/rpc-jsonl.test.ts packages/coding-agent/test/session-manager/tree-traversal.test.ts
 # Differential vs official binary
-python3 tests/reference/between-turn-compaction.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/pi-port
-/tmp/pi-v100-darwin-reference/pi/pi --version && target/debug/pi-port --version
+python3 tests/reference/between-turn-compaction.py /tmp/pi-v100-darwin-reference/pi/pi target/debug/typo
+/tmp/pi-v100-darwin-reference/pi/pi --version && target/debug/typo --version
 ```

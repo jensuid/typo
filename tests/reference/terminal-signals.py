@@ -1,6 +1,6 @@
 """PTY differential for B18 terminal/process signals: Pi 1.0.0 vs Rust port.
 
-Usage: python3 tests/reference/terminal-signals.py /path/to/pi /path/to/pi-port
+Usage: python3 tests/reference/terminal-signals.py /path/to/pi /path/to/typo
 
 Scenarios per binary, each in a fresh PTY + isolated agent dir:
   idle-term / idle-hup  SIGTERM/SIGHUP at the idle editor: exit code, session_shutdown

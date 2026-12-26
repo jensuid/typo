@@ -8,7 +8,7 @@ dark selection, Apply, restart, Cancel, and Change mode.
 
 Usage:
   python3 tests/reference/theme-automatic-parity.py \
-      --port "$CARGO_TARGET_DIR/debug/pi-port" \
+      --port "$CARGO_TARGET_DIR/debug/typo" \
       --pi /tmp/pi-v100-darwin-reference/pi/pi
 """
 import argparse
@@ -209,7 +209,7 @@ def main():
     parser.add_argument("--pi", default="/tmp/pi-v100-darwin-reference/pi/pi")
     options = parser.parse_args()
     if not options.port:
-        parser.error("--port is required (path to target/debug/pi-port)")
+        parser.error("--port is required (path to target/debug/typo)")
     binaries = {
         "port": (options.port, []),
         "pi": ("node", [options.pi]) if options.pi.endswith(".js") else (options.pi, []),

@@ -28,7 +28,7 @@ registrations it creates are verified individually.  No case is skipped.
 Usage (canonical `run-reviewed-suites.py --candidate` form):
     python3 tests/reference/tui-latex-sdk.py \
         --upstream <pinned-checkout> --pi <official-pi> \
-        --rust <pi-port> --rust-tests <pi-port-test-binary> \
+        --rust <typo> --rust-tests <typo-test-binary> \
         --output tests/reference/upstream-suites/DF107.json
 """
 
@@ -235,7 +235,7 @@ console.log(JSON.stringify(snapshots));
         raise ValueError("Native formula fixtures differ from the fresh public comparison")
     corpus = "interactive::markdown::latex::tests::matches_pinned_public_latex_calls"
     if rust_tests is None:
-        command = ["cargo", "test", "--locked", "--bin", "pi-port", "--", NATIVE_TEST, "--exact", "--nocapture"]
+        command = ["cargo", "test", "--locked", "--bin", "typo", "--", NATIVE_TEST, "--exact", "--nocapture"]
     else:
         command = [str(rust_tests), NATIVE_TEST, "--exact", "--nocapture"]
     result, elapsed = run(command, cwd=REPO)
@@ -455,7 +455,7 @@ def build_report(upstream: Path, source: Path, pi: Path, rust: Path, rust_tests:
         ],
         "command": (
             f"python3 tests/reference/tui-latex-sdk.py --upstream {upstream} "
-            f"--pi {pi} --rust {rust} --rust-tests {rust_tests or 'cargo test --bin pi-port'} "
+            f"--pi {pi} --rust {rust} --rust-tests {rust_tests or 'cargo test --bin typo'} "
             f"--output tests/reference/upstream-suites/DF107.json"
         ),
         "seconds": round(time.monotonic() - started, 3),

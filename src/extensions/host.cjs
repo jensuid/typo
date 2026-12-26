@@ -1851,11 +1851,13 @@ function execCommand(workspace, command, args, {cwd = workspace, signal, timeout
             forceKill = setTimeout(() => { if (!exited) child.kill("SIGKILL"); }, 5000);
         };
         // Descendants can inherit a pipe after the requested command exits.
-        // Drain active writers, then release a pipe that has gone quiet.
+        // Drain active writers, then release a pipe that has gone quiet. The
+        // idle window is generous enough that a slow writer or a busy event
+        // loop does not truncate output from a still-running descendant.
         const drain = () => {
             if (!exited || settled) return;
             clearTimeout(idle);
-            idle = setTimeout(() => finish(child.exitCode), 100);
+            idle = setTimeout(() => finish(child.exitCode), 500);
         };
         child.stdout.setEncoding("utf8").on("data", chunk => { stdout += chunk; drain(); });
         child.stderr.setEncoding("utf8").on("data", chunk => { stderr += chunk; drain(); });

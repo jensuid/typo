@@ -2773,6 +2773,38 @@ fn codemode_runs_deferred_mcp_calls_and_commits_only_successful_store_writes() {
 }
 
 #[test]
+fn codemode_dynamic_tool_name_waits_for_pending_mcp_server() {
+    let p = Project::new("codemode-dynamic");
+    p.enable_node();
+    fs::write(
+        p.dir.join("curl"),
+        include_str!("fixtures/codemode_dynamic_mcp.py"),
+    )
+    .unwrap();
+    let state = p.dir.join("mcp-state");
+    fs::create_dir_all(&state).unwrap();
+    let gate = p.dir.join("mcp-gate");
+    fs::write(&gate, "hold").unwrap();
+    let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/mcp_lifecycle.py");
+    let config = json::object! {mcpServers:{other:{command:"python3",args:[fixture],exposure:"codemode",env:{MCP_STATE:state.to_string_lossy().into_owned(),MCP_GATE:gate.to_string_lossy().into_owned()}}}};
+    fs::write(p.agent.join("mcp.json"), config.dump()).unwrap();
+    let gate_release = gate.clone();
+    let request_path = p.cwd.join("request");
+    let release = std::thread::spawn(move || {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while !request_path.exists() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        fs::write(gate_release, "release").unwrap();
+    });
+    let request = p.request(&["--no-builtin-tools", "test code mode"]);
+    release.join().unwrap();
+    let result = request["messages"].members().last().unwrap();
+    assert!(result["content"].as_str().unwrap().contains("dynamic"));
+}
+
+#[test]
 fn codemode_only_calls_a_builtin_and_hides_its_direct_declaration() {
     let p = Project::new("codemode-only");
     p.enable_node();
